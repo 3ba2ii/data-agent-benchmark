@@ -78,6 +78,7 @@ $py = ".\.venv\Scripts\python"
 & $py -m dbagentbench.runner --resume results/<run> --redo Q07,errors,strategy:full-schema   # continue / redo questions, failed executions or a strategy
 & $py -m dbagentbench.runner report results/<run1> results/<run2>
 & $py -m dbagentbench.charts --run ".NET / SQL Server=../DbAgentBench/results/<run>" --run "Python / PostgreSQL=results/<run>"   # -> docs/charts/*.png
+& $py -m dbagentbench.judge --run ".NET / SQL Server=../DbAgentBench/results/<run>" --run "Python / PostgreSQL=results/<run>" [--targeted]   # LLM judge vs scorer
 ```
 
 Results land in `results/<timestamp>-<strategies>/` (`runs.jsonl`, `runs.csv`, `traces.jsonl`, `report.md`,
@@ -146,6 +147,27 @@ Generated with `python -m dbagentbench.charts` (Python project) from both runs; 
 Accuracy per question (correct / 3 reps for every question, strategy and stack):
 
 ![Accuracy per question](docs/charts/accuracy_per_question.png)
+
+### Scorer validation (LLM judge)
+
+`python -m dbagentbench.judge` asks gpt-5.4 to grade final answers against the gold result *without* seeing the
+scorer's verdict, then reports agreement (Cohen's kappa) and lists every disagreement.
+
+| Check | Answers judged | Agreement | Cohen's kappa | Judge cost |
+|---|---|---|---|---|
+| Random sample: up to 20 correct + 20 incorrect per stack x strategy | 396 | 396/396 (100%) | 1.000 | ~$0.51 |
+| Targeted edge cases: passes with >= 4 numbers or hedging words, non-error fails that are partially right or within 5% of a gold number | 504 | 497/504 (98.6%) | 0.957 | ~$0.68 |
+
+The 7 targeted disagreements, reviewed by hand:
+
+- 6 times the judge was wrong. ECM04 (x3) gives exactly WH-NJ1 / 978,535 and notes that it is the latest snapshot
+  before the requested date. ECM07 and Q31 (x2) are $0.16 and $13 off on $87M and $220M totals, which is inside the
+  0.01% tolerance those money questions allow for FX/rounding order. The judge ignored the tolerance.
+- 1 is a real scorer false positive. A schema-rag Q06 answer committed to the wrong count (7,639,900) and quoted
+  the correct one (141,348) as "incomplete", so the gold number appeared in the text.
+
+So the scorer was wrong once in 900 judged answers, and that one run moves .NET schema-rag accuracy by 0.3 points
+(83.3% -> 83.0%). Accuracy figures above are left as scored.
 
 Findings:
 
