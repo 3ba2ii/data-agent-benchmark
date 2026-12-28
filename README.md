@@ -87,20 +87,33 @@ Results land in `results/<timestamp>-<strategies>/` (`runs.jsonl`, `runs.csv`, `
 Means per question (one `ask_data` call). Baseline, inspect-first, schema-rag and inspect-hints ran with `--parallel 3`;
 full-schema ran with `--parallel 1` because its ~29k-token prompts hit the deployment's tokens-per-minute limit
 (HTTP 429 retries inflate latency). Throttled/timed-out executions were rerun with `--redo errors`; both runs
-finished with 0 errors. "Uncached input" = input - cached input.
+finished with 0 errors. "Input tokens" includes cached prompt tokens; "of which cached" is the prompt-cache hit share.
 
-| Stack | Strategy | Runs | Accuracy | Turns | Total tokens | Uncached input | Tool calls | DB requests | Latency p50 (s) | Latency mean (s) | Tokens / correct |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| .NET / SQL Server | baseline | 330 | 88.5% | 6.4 | 12,529 | 5,972 | 6.7 | 6.7 | 5.6 | 7.6 | 14,159 |
-| .NET / SQL Server | inspect-first | 330 | 84.8% | 4.0 | 10,148 | 3,417 | 3.4 | 3.4 | 2.9 | 5.4 | 11,960 |
-| .NET / SQL Server | schema-rag | 330 | 83.3% | 4.1 | 8,845 | 4,086 | 3.8 | 2.3 | 3.3 | 5.9 | 10,613 |
-| .NET / SQL Server | full-schema | 330 | 80.0% | 2.6 | 39,229 | 752 | 1.9 | 1.9 | 6.9 | 7.6 | 49,036 |
-| .NET / SQL Server | inspect-hints | 330 | 95.2% | 3.5 | 13,021 | 4,682 | 3.0 | 3.0 | 2.9 | 7.0 | 13,684 |
-| Python / PostgreSQL | baseline | 330 | 80.3% | 6.9 | 11,592 | 5,315 | 7.4 | 7.4 | 6.6 | 8.1 | 14,435 |
-| Python / PostgreSQL | inspect-first | 330 | 78.5% | 4.0 | 9,322 | 3,245 | 3.5 | 3.4 | 3.1 | 4.8 | 11,878 |
-| Python / PostgreSQL | schema-rag | 330 | 82.4% | 4.4 | 8,950 | 4,488 | 3.9 | 2.4 | 3.3 | 5.5 | 10,858 |
-| Python / PostgreSQL | full-schema | 330 | 73.3% | 3.0 | 43,276 | 611 | 2.5 | 2.2 | 7.0 | 8.2 | 59,013 |
-| Python / PostgreSQL | inspect-hints | 330 | 93.6% | 3.5 | 11,527 | 3,651 | 2.9 | 2.9 | 2.9 | 6.2 | 12,310 |
+| Stack | Strategy | Accuracy | Turns | Input tokens | of which cached | Output tokens | Tool calls | DB requests | Latency p50 (s) | Cost / question | Cost / 1,000 questions | Cost / correct answer |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| .NET / SQL Server | baseline | 88.5% | 6.4 | 11,874 | 50% | 655 | 6.7 | 6.7 | 5.6 | $0.0262 | $26.23 | $0.0296 |
+| .NET / SQL Server | inspect-first | 84.8% | 4.0 | 9,714 | 65% | 434 | 3.4 | 3.4 | 2.9 | $0.0166 | $16.63 | $0.0196 |
+| .NET / SQL Server | schema-rag | 83.3% | 4.1 | 8,385 | 51% | 459 | 3.8 | 2.3 | 3.3 | $0.0182 | $18.18 | $0.0218 |
+| .NET / SQL Server | full-schema | 80.0% | 2.6 | 38,918 | 98% | 311 | 1.9 | 1.9 | 6.9 | $0.0161 | $16.08 | $0.0201 |
+| .NET / SQL Server | inspect-hints | 95.2% | 3.5 | 12,543 | 63% | 478 | 3.0 | 3.0 | 2.9 | $0.0208 | $20.83 | $0.0219 |
+| Python / PostgreSQL | baseline | 80.3% | 6.9 | 10,876 | 51% | 716 | 7.4 | 7.4 | 6.6 | $0.0254 | $25.41 | $0.0316 |
+| Python / PostgreSQL | inspect-first | 78.5% | 4.0 | 8,937 | 64% | 385 | 3.5 | 3.4 | 3.1 | $0.0153 | $15.31 | $0.0195 |
+| Python / PostgreSQL | schema-rag | 82.4% | 4.4 | 8,469 | 47% | 481 | 3.9 | 2.4 | 3.3 | $0.0194 | $19.43 | $0.0236 |
+| Python / PostgreSQL | full-schema | 73.3% | 3.0 | 42,872 | 99% | 404 | 2.5 | 2.2 | 7.0 | $0.0182 | $18.16 | $0.0248 |
+| Python / PostgreSQL | inspect-hints | 93.6% | 3.5 | 11,181 | 67% | 346 | 2.9 | 2.9 | 2.9 | $0.0162 | $16.20 | $0.0173 |
+
+| Stack | Strategy | Uncached input $ | Cached input $ | Output $ | Output share of cost |
+|---|---|---|---|---|---|
+| .NET / SQL Server | baseline | $0.0149 | $0.0015 | $0.0098 | 37% |
+| .NET / SQL Server | inspect-first | $0.0085 | $0.0016 | $0.0065 | 39% |
+| .NET / SQL Server | schema-rag | $0.0102 | $0.0011 | $0.0069 | 38% |
+| .NET / SQL Server | full-schema | $0.0019 | $0.0095 | $0.0047 | 29% |
+| .NET / SQL Server | inspect-hints | $0.0117 | $0.0020 | $0.0072 | 34% |
+| Python / PostgreSQL | baseline | $0.0133 | $0.0014 | $0.0107 | 42% |
+| Python / PostgreSQL | inspect-first | $0.0081 | $0.0014 | $0.0058 | 38% |
+| Python / PostgreSQL | schema-rag | $0.0112 | $0.0010 | $0.0072 | 37% |
+| Python / PostgreSQL | full-schema | $0.0015 | $0.0106 | $0.0061 | 33% |
+| Python / PostgreSQL | inspect-hints | $0.0091 | $0.0019 | $0.0052 | 32% |
 
 | Category | .NET baseline | .NET inspect-first | .NET schema-rag | .NET full-schema | .NET inspect-hints | Python baseline | Python inspect-first | Python schema-rag | Python full-schema | Python inspect-hints |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -112,11 +125,13 @@ finished with 0 errors. "Uncached input" = input - cached input.
 | trap | 100% | 89% | 88% | 79% | 100% | 88% | 84% | 95% | 72% | 100% |
 | warehouse | 100% | 100% | 100% | 92% | 100% | 100% | 100% | 100% | 92% | 100% |
 
+Cost estimate uses gpt-5.4 list prices per 1M tokens: $2.50 input, $0.25 cached input, $15.00 output (text-embedding-3-small $0.02); the one-time schema-rag index build is not included. Reports recompute cost from token counts, so changing `Pricing` in `config/benchsettings.json` and running `report` re-prices a run.
+
 Findings:
 
 - **Hints win (inspect-hints, 93.6-95.2%)**: inspect-first plus ~750 tokens of data-owner notes per described source is the
   most accurate strategy on both stacks, with inspect-first's turn count (3.5), ~3 DB requests and p50 latency (~2.9s),
-  at roughly baseline token cost. It is 100% on trap and semi-structured questions and lifts cross-db questions to 83-86%:
+  at $0.016-0.021 per question (baseline: ~$0.025). It is 100% on trap and semi-structured questions and lifts cross-db questions to 83-86%:
   documented value domains stop the "guess the code, get 0" failure, and the key-passing guidance (STRING_AGG, chunk,
   never continue with a truncated list) fixes most of the 50-row truncation failures. The hint files (`data/hints/`)
   were written by agents from the schema, seed and live data without seeing the questions.
@@ -126,9 +141,11 @@ Findings:
   prompt line to apply exclusions only when asked, produced the results above.
 - **Turns / tool calls / DB requests**: full-schema needs the fewest (~2.6-3 turns, ~2 DB requests), schema-rag and
   inspect-first ~4 turns, the baseline ~6.5-7 turns with ~7 DB requests (it discovers the schema with queries).
-- **Tokens**: schema-rag is the cheapest in total tokens (~8.9k) and tokens per correct answer (~10.7k).
-  Full-schema sends ~39-43k tokens per question, but ~97% of it is prompt-cache hits, so its *uncached* input is the
-  lowest; whether it is cheapest in dollars depends on the cached-token discount.
+- **Tokens and cost**: the baseline is the most expensive (~$0.025 per question) because of its extra turns.
+  inspect-first and full-schema are the cheapest per question (~$0.015-0.018): full-schema sends ~40k input tokens,
+  but 98-99% of them are prompt-cache hits at a tenth of the price. Output tokens are only ~4% of all tokens but
+  30-40% of the cost. Per *correct* answer, inspect-hints is the cheapest on PostgreSQL ($0.0173) and close to the
+  cheapest on SQL Server ($0.0219 vs $0.0196 for inspect-first). Schema-rag's query embeddings cost <$0.000001.
 - **Latency**: inspect-first and schema-rag are fastest (p50 ~3s). Full-schema is slowest (p50 ~7s) despite the
   fewest turns: every turn prefills the 278-table catalog.
 - **Accuracy without hints**: none of inspect-first, schema-rag or full-schema beats the baseline everywhere. They skip looking at the data and

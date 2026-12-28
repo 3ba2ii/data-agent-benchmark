@@ -25,6 +25,7 @@ class PricingSettings:
     input_per_million: float | None = None
     cached_input_per_million: float | None = None
     output_per_million: float | None = None
+    embedding_per_million: float | None = None
 
 
 @dataclass

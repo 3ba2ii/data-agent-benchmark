@@ -49,13 +49,29 @@ class RunRecord:
     endToEndLatencyMs: int = 0
 
 
-def cost(m: dict, settings: BenchSettings) -> float | None:
+def cost_breakdown(input_tokens: int, cached_input_tokens: int, output_tokens: int, embedding_tokens: int,
+                   settings: BenchSettings) -> dict[str, float] | None:
+    """USD cost split by token kind (``input_tokens`` includes the cached ones); None when pricing is not configured."""
     p = settings.pricing
     if p.input_per_million is None or p.output_per_million is None:
         return None
     cached_rate = p.cached_input_per_million if p.cached_input_per_million is not None else p.input_per_million
-    return ((m["inputTokens"] - m["cachedInputTokens"]) * p.input_per_million + m["cachedInputTokens"] * cached_rate
-            + m["outputTokens"] * p.output_per_million) / 1_000_000
+    b = {"uncachedInput": (input_tokens - cached_input_tokens) * p.input_per_million / 1_000_000,
+         "cachedInput": cached_input_tokens * cached_rate / 1_000_000,
+         "output": output_tokens * p.output_per_million / 1_000_000,
+         "embedding": embedding_tokens * (p.embedding_per_million or 0) / 1_000_000}
+    b["total"] = sum(b.values())
+    return b
+
+
+def cost(m: dict, settings: BenchSettings) -> float | None:
+    b = cost_breakdown(m["inputTokens"], m["cachedInputTokens"], m["outputTokens"], m.get("auxTokens", 0), settings)
+    return b["total"] if b else None
+
+
+def cost_at(r: RunRecord, settings: BenchSettings) -> dict[str, float] | None:
+    """Cost from the recorded token counts at the current prices (re-prices old runs without rerunning)."""
+    return cost_breakdown(r.inputTokens, r.cachedInputTokens, r.outputTokens, r.auxTokens, settings)
 
 
 def append(run_dir: Path, r: RunRecord) -> None:
@@ -99,11 +115,11 @@ def drop_records(run_dir: Path, selectors: list[str]) -> list[RunRecord]:
 
 
 def write(run_dir: Path, records: list[RunRecord], settings: BenchSettings) -> None:
-    _write_csv(run_dir / "runs.csv", records)
-    (run_dir / "report.md").write_text(_markdown(records), encoding="utf-8")
+    _write_csv(run_dir / "runs.csv", records, settings)
+    (run_dir / "report.md").write_text(_markdown(records, settings), encoding="utf-8")
 
 
-def _write_csv(path: Path, records: list[RunRecord]) -> None:
+def _write_csv(path: Path, records: list[RunRecord], settings: BenchSettings) -> None:
     cols = ["runId", "strategy", "model", "engine", "questionId", "category", "difficulty", "rep", "correct", "scoreFraction",
             "hitGoldSources", "turns", "inputTokens", "cachedInputTokens", "outputTokens", "reasoningTokens", "totalTokens",
             "auxTokens", "costUsd", "toolCalls", "dbRequests", "dbQueryRequests", "dbMetadataRequests", "dbErrors",
@@ -115,6 +131,8 @@ def _write_csv(path: Path, records: list[RunRecord]) -> None:
             d = asdict(r)
             d["sourcesQueried"] = ";".join(r.sourcesQueried)
             d["correct"], d["hitGoldSources"] = int(r.correct), int(r.hitGoldSources)
+            if (b := cost_at(r, settings)) is not None:
+                d["costUsd"] = round(b["total"], 6)
             w.writerow([d[c] if d[c] is not None else "" for c in cols])
 
 
@@ -147,32 +165,48 @@ def _md(s: str) -> str:
     return s.replace("|", "\\|").replace("\r", " ").replace("\n", " ")
 
 
-def _markdown(records: list[RunRecord]) -> str:
+def _markdown(records: list[RunRecord], settings: BenchSettings) -> str:
     strategies = list(dict.fromkeys(r.strategy for r in records))
-    has_cost = any(r.costUsd is not None for r in records)
+    p = settings.pricing
     reps = max((sum(1 for x in records if (x.strategy, x.questionId) == (r.strategy, r.questionId)) for r in records), default=0)
     out = ["# DbAgentBench report (Python / PostgreSQL)", "",
            f"- Generated: {dt.datetime.now():%Y-%m-%d %H:%M}",
            f"- Runs: {', '.join(dict.fromkeys(r.runId for r in records))}",
            f"- Model: {', '.join(dict.fromkeys(r.model for r in records))}; engine: PostgreSQL 17",
            f"- Executions: {len(records)} ({len({r.questionId for r in records})} questions, {reps} reps)",
-           "- Turns = model round-trips; tokens are from the inner agent loop; latency is end-to-end as seen by the MCP client.", "",
+           "- Turns = model round-trips; tokens are from the inner agent loop; latency is end-to-end as seen by the MCP client.",
+           "- Input = all prompt tokens; uncached + cached = input. Embedding tokens are schema-search query embeddings (schema-rag).", "",
            "## Summary (mean per question; p50/p90 in brackets)", "",
-           "| Strategy | Accuracy | Hit gold DBs | Turns | Total tokens | Input | Cached input | Output | Embedding tokens | Tool calls | "
-           "DB requests | DB errors | Latency (s) |" + (" Cost ($) |" if has_cost else "") + " Tokens / correct answer |",
-           "|---" * (14 + (1 if has_cost else 0)) + "|"]
+           "| Strategy | Accuracy | Hit gold DBs | Turns | Total tokens | Input tokens | Uncached input | Cached input | Output tokens | "
+           "Embedding tokens | Tool calls | DB requests | DB errors | Latency (s) | Tokens / correct answer |",
+           "|---" * 15 + "|"]
     for s in strategies:
         rs = [r for r in records if r.strategy == s]
         correct = sum(r.correct for r in rs)
         row = (f"| {s} | {_pct(correct, len(rs))} | {_pct(sum(r.hitGoldSources for r in rs), len(rs))} "
-               f"| {_dist(rs, lambda r: r.turns)} | {_dist(rs, lambda r: r.totalTokens)} | {_mean(rs, lambda r: r.inputTokens)} "
-               f"| {_mean(rs, lambda r: r.cachedInputTokens)} | {_mean(rs, lambda r: r.outputTokens)} | {_mean(rs, lambda r: r.auxTokens)} "
+               f"| {_dist(rs, lambda r: r.turns)} | {_dist(rs, lambda r: r.totalTokens)} | {_dist(rs, lambda r: r.inputTokens)} "
+               f"| {_mean(rs, lambda r: r.inputTokens - r.cachedInputTokens)} | {_mean(rs, lambda r: r.cachedInputTokens)} "
+               f"| {_dist(rs, lambda r: r.outputTokens)} | {_mean(rs, lambda r: r.auxTokens)} "
                f"| {_dist(rs, lambda r: r.toolCalls)} | {_dist(rs, lambda r: r.dbRequests)} | {_mean(rs, lambda r: r.dbErrors)} "
                f"| {_dist(rs, lambda r: r.endToEndLatencyMs / 1000)} |")
-        if has_cost:
-            row += f" {statistics.fmean(r.costUsd or 0 for r in rs):.4f} |"
         row += f" {'n/a' if correct == 0 else f'{sum(r.totalTokens for r in rs) / correct:,.0f}'} |"
         out.append(row)
+    if p.input_per_million is not None and p.output_per_million is not None:
+        cached = p.cached_input_per_million if p.cached_input_per_million is not None else p.input_per_million
+        out += ["", "## Estimated cost (USD)", "",
+                f"Prices per 1M tokens: input ${p.input_per_million:g}, cached input ${cached:g}, output ${p.output_per_million:g}, "
+                f"embedding ${p.embedding_per_million or 0:g}. Computed from the recorded token counts.", "",
+                "| Strategy | Accuracy | Uncached input $ | Cached input $ | Output $ | Embedding $ | Cost / question | "
+                "Cost / 1,000 questions | Cost / correct answer |", "|---" * 9 + "|"]
+        for s in strategies:
+            rs = [r for r in records if r.strategy == s]
+            costs = [cost_at(r, settings) for r in rs]
+            correct = sum(r.correct for r in rs)
+            avg = lambda k: statistics.fmean(c[k] for c in costs)
+            total = sum(c["total"] for c in costs)
+            out.append(f"| {s} | {_pct(correct, len(rs))} | {avg('uncachedInput'):.5f} | {avg('cachedInput'):.5f} | {avg('output'):.5f} "
+                       f"| {avg('embedding'):.6f} | {avg('total'):.4f} | {avg('total') * 1000:.2f} "
+                       f"| {'n/a' if correct == 0 else f'{total / correct:.4f}'} |")
     out += ["", "## Accuracy by category", "", "| Category | " + " | ".join(strategies) + " |", "|---|" + "---|" * len(strategies)]
     for c in sorted({r.category for r in records}):
         cells = []
