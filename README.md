@@ -65,7 +65,7 @@ Gold SQL is PostgreSQL; the question text is identical to the .NET project.
 ## Running
 
 ```powershell
-python -m venv .venv; .\.venv\Scripts\pip install openai azure-identity aiohttp "psycopg[binary]" mcp numpy
+python -m venv .venv; .\.venv\Scripts\pip install openai azure-identity aiohttp "psycopg[binary]" mcp numpy matplotlib
 copy .env.example .env            # set two strong passwords (local containers only)
 docker compose up -d
 
@@ -77,6 +77,7 @@ $py = ".\.venv\Scripts\python"
 & $py -m dbagentbench.runner --strategies baseline,inspect-first,schema-rag,full-schema --reps 3 --parallel 3
 & $py -m dbagentbench.runner --resume results/<run> --redo Q07,errors,strategy:full-schema   # continue / redo questions, failed executions or a strategy
 & $py -m dbagentbench.runner report results/<run1> results/<run2>
+& $py -m dbagentbench.charts --run ".NET / SQL Server=../DbAgentBench/results/<run>" --run "Python / PostgreSQL=results/<run>"   # -> docs/charts/*.png
 ```
 
 Results land in `results/<timestamp>-<strategies>/` (`runs.jsonl`, `runs.csv`, `traces.jsonl`, `report.md`,
@@ -126,6 +127,25 @@ finished with 0 errors. "Input tokens" includes cached prompt tokens; "of which 
 | warehouse | 100% | 100% | 100% | 92% | 100% | 100% | 100% | 100% | 92% | 100% |
 
 Cost estimate uses gpt-5.4 list prices per 1M tokens: $2.50 input, $0.25 cached input, $15.00 output (text-embedding-3-small $0.02); the one-time schema-rag index build is not included. Reports recompute cost from token counts, so changing `Pricing` in `config/benchsettings.json` and running `report` re-prices a run.
+
+### Charts
+
+Generated with `python -m dbagentbench.charts` (Python project) from both runs; regenerate after new runs (see Running).
+
+![All metrics](docs/charts/overview.png)
+
+| | |
+|---|---|
+| ![Accuracy](docs/charts/accuracy.png) | ![Accuracy vs cost](docs/charts/accuracy_vs_cost.png) |
+| ![Turns](docs/charts/turns.png) | ![Tool calls](docs/charts/tool_calls.png) |
+| ![DB requests](docs/charts/db_requests.png) | ![Latency](docs/charts/latency.png) |
+| ![Tokens](docs/charts/tokens.png) | ![Accuracy by category](docs/charts/accuracy_by_category.png) |
+
+![Cost](docs/charts/cost.png)
+
+Accuracy per question (correct / 3 reps for every question, strategy and stack):
+
+![Accuracy per question](docs/charts/accuracy_per_question.png)
 
 Findings:
 
