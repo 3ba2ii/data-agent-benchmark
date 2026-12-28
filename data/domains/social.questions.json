@@ -1,0 +1,68 @@
+[
+  {
+    "id": "SOC01", "category": "single-table", "difficulty": "medium",
+    "question": "How many posts published in June 2026 carry the hashtag #fitness? Exclude posts that have been deleted.",
+    "notes": "Hashtags live in a JSON array inside the post metadata. Decoy: public.hashtag_trends (includes deleted posts and stops at 2026-06-27).",
+    "gold": [{ "source": "social", "sql": "SELECT COUNT(*) AS posts FROM public.posts p CROSS JOIN LATERAL jsonb_array_elements_text(p.meta -> 'hashtags') AS h(value) WHERE h.value = 'fitness' AND p.created_at >= '2026-06-01' AND p.created_at < '2026-07-01' AND p.deleted_at IS NULL" }]
+  },
+  {
+    "id": "SOC02", "category": "single-table", "difficulty": "easy",
+    "question": "How many direct messages sent in April 2026 have still not been read by their recipient? Exclude messages that were deleted.",
+    "notes": "Unread = no read timestamp; deleted messages are flagged, not removed.",
+    "gold": [{ "source": "social", "sql": "SELECT COUNT(*) AS unread_messages FROM dm.messages WHERE sent_at >= '2026-04-01' AND sent_at < '2026-05-01' AND read_at IS NULL AND NOT is_deleted" }]
+  },
+  {
+    "id": "SOC03", "category": "join", "difficulty": "medium",
+    "question": "Whose posts received the most 'Love' reactions placed during the first quarter of 2026 (January 1 to March 31, 2026)? Give the author's handle and the number of Love reactions.",
+    "notes": "reactions -> reaction_types (name lookup) -> posts -> profiles; filter on the reaction time, not the post time.",
+    "gold": [{ "source": "social", "sql": "SELECT pr.handle, COUNT(*) AS love_reactions FROM public.reactions r JOIN public.reaction_types t ON t.reaction_type_id = r.reaction_type_id JOIN public.posts p ON p.post_id = r.post_id JOIN public.profiles pr ON pr.profile_id = p.author_id WHERE t.reaction_name = 'Love' AND r.reacted_at >= '2026-01-01' AND r.reacted_at < '2026-04-01' GROUP BY pr.profile_id, pr.handle ORDER BY COUNT(*) DESC LIMIT 1" }]
+  },
+  {
+    "id": "SOC04", "category": "join", "difficulty": "medium",
+    "question": "Which moderator recorded the most account suspensions in the first half of 2026 (January 1 to June 30, 2026)? Give the moderator's full name and the number of suspensions.",
+    "notes": "Suspensions are 'Account Suspended' rows in the moderation action history (not the profile status).",
+    "gold": [{ "source": "social", "sql": "SELECT m.full_name, COUNT(*) AS suspensions FROM moderation.report_actions a JOIN moderation.moderators m ON m.moderator_id = a.moderator_id WHERE a.action = 'Account Suspended' AND a.acted_at >= '2026-01-01' AND a.acted_at < '2026-07-01' GROUP BY m.moderator_id, m.full_name ORDER BY COUNT(*) DESC LIMIT 1" }]
+  },
+  {
+    "id": "SOC05", "category": "trap", "difficulty": "hard",
+    "question": "Which Brand account currently has the most followers? Give its handle and its current follower count, counting only follow relationships that are still in place (undone follows don't count).",
+    "notes": "Decoy: public.profile_stats_cache.follower_count is a stale New-Year snapshot that also counts later-unfollowed edges. Unfollows are soft (unfollowed_at).",
+    "gold": [{ "source": "social", "sql": "SELECT p.handle, COUNT(*) AS followers FROM public.follows f JOIN public.profiles p ON p.profile_id = f.followee_id WHERE f.unfollowed_at IS NULL AND p.account_type = 'Brand' GROUP BY p.profile_id, p.handle ORDER BY COUNT(*) DESC LIMIT 1" }]
+  },
+  {
+    "id": "SOC06", "category": "trap", "difficulty": "hard",
+    "question": "How many moderation reports filed during the fourth quarter of 2025 (October 1 to December 31, 2025) ended with the reported content removed? Use each report's final outcome: a removal that was later reversed on appeal does not count, while a removal whose appeal was denied does.",
+    "notes": "Final outcome = latest action in moderation.report_actions ('Removed' or 'Appeal Denied'). Decoy: moderation.reports.status is synced from the first decision only (ignores escalations and appeals).",
+    "gold": [{ "source": "social", "sql": "SELECT COUNT(*) AS removed_reports FROM moderation.reports r JOIN LATERAL (SELECT a.action FROM moderation.report_actions a WHERE a.report_id = r.report_id ORDER BY a.action_seq DESC LIMIT 1) l ON true WHERE r.reported_at >= '2025-10-01' AND r.reported_at < '2026-01-01' AND l.action IN ('Removed', 'Appeal Denied')" }]
+  },
+  {
+    "id": "SOC07", "category": "complex-sql", "difficulty": "hard",
+    "question": "Post 300000 started a discussion thread. Counting replies at every nesting level (replies to replies, and so on) and including replies that were later deleted, how many replies does the thread contain, and what is the depth of its deepest reply (a direct reply to the post has depth 1)?",
+    "notes": "Recursive CTE over posts.parent_post_id.",
+    "gold": [{ "source": "social", "sql": "WITH RECURSIVE t AS (SELECT post_id, 0 AS depth FROM public.posts WHERE post_id = 300000 UNION ALL SELECT p.post_id, t.depth + 1 FROM public.posts p JOIN t ON p.parent_post_id = t.post_id) SELECT COUNT(*) - 1 AS replies, MAX(depth) AS max_depth FROM t" }]
+  },
+  {
+    "id": "SOC08", "category": "semi-structured", "difficulty": "hard",
+    "question": "How many Active Creator profiles are public and accept direct messages from everyone? Profiles that never changed a setting use the defaults: a public account that accepts direct messages from everyone.",
+    "notes": "Sparse key/value settings table (EAV): a missing key means the default, so an inner join on explicit settings badly undercounts.",
+    "gold": [{ "source": "social", "sql": "SELECT COUNT(*) AS profiles FROM public.profiles p LEFT JOIN public.profile_settings pv ON pv.profile_id = p.profile_id AND pv.setting_key = 'privacy' LEFT JOIN public.profile_settings dm ON dm.profile_id = p.profile_id AND dm.setting_key = 'dm_policy' WHERE p.status = 'Active' AND p.account_type = 'Creator' AND COALESCE(pv.setting_value, 'public') = 'public' AND COALESCE(dm.setting_value, 'everyone') = 'everyone'" }]
+  },
+  {
+    "id": "SOC09", "category": "cross-db", "difficulty": "hard",
+    "question": "The social profile with the most mutual follow relationships (other profiles that it follows and that follow it back, with neither follow undone) is linked to a marketplace account. In which home city does that marketplace user live, and which business account do they belong to?",
+    "notes": "Graph self-join on follows, then profiles.user_ref -> accounts users.user_ref.",
+    "gold": [
+      { "source": "social", "sql": "SELECT p.user_ref FROM public.follows a JOIN public.follows b ON b.follower_id = a.followee_id AND b.followee_id = a.follower_id JOIN public.profiles p ON p.profile_id = a.followee_id WHERE a.unfollowed_at IS NULL AND b.unfollowed_at IS NULL GROUP BY p.profile_id, p.user_ref ORDER BY COUNT(*) DESC LIMIT 1" },
+      { "source": "accounts", "sql": "SELECT c.city_name, b.biz_name FROM public.users u JOIN public.cities c ON c.city_id = u.home_city_id LEFT JOIN public.business_accounts b ON b.biz_id = u.biz_id WHERE u.user_ref = '{{prev}}'" }
+    ]
+  },
+  {
+    "id": "SOC10", "category": "cross-db", "difficulty": "hard",
+    "question": "Consider the marketplace users who belong to the business account 'Northwind Group #2222'. How many of them have a linked social profile (whatever the profile's status), and how many current followers do those linked profiles have in total (undone follows don't count)?",
+    "notes": "accounts users (by business account) -> social profiles.user_ref -> follows with unfollowed_at IS NULL.",
+    "gold": [
+      { "source": "accounts", "sql": "SELECT string_agg(quote_literal(u.user_ref), ',') FROM public.users u JOIN public.business_accounts b ON b.biz_id = u.biz_id WHERE b.biz_name = 'Northwind Group #2222'" },
+      { "source": "social", "sql": "SELECT COUNT(DISTINCT p.profile_id) AS linked_profiles, COUNT(f.follower_id) AS current_followers FROM public.profiles p LEFT JOIN public.follows f ON f.followee_id = p.profile_id AND f.unfollowed_at IS NULL WHERE p.user_ref IN ({{prev_raw}})" }
+    ]
+  }
+]

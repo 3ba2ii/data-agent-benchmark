@@ -1,0 +1,9 @@
+.venv/
+.env
+.cache/
+results/
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+fullrun*.log

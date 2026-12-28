@@ -1,0 +1,141 @@
+[
+  {
+    "id": "BNK01",
+    "category": "single-table",
+    "difficulty": "easy",
+    "question": "How many card authorization requests made during March 2026 were declined (i.e. not approved)?",
+    "notes": "Approval is response code '00'; every other response code is a decline. Lookup cards.resp_cd_lkp documents the codes.",
+    "gold": [
+      {
+        "source": "banking",
+        "sql": "SELECT COUNT(*) AS declined_auths FROM cards.auth_log WHERE auth_ts >= '2026-03-01' AND auth_ts < '2026-04-01' AND resp_cd <> '00'"
+      }
+    ]
+  },
+  {
+    "id": "BNK02",
+    "category": "single-table",
+    "difficulty": "medium",
+    "question": "How many of the retail bank's individual (personal, non-corporate) customers whose bank onboarding date falls in calendar year 2025 carry a high KYC risk rating in the bank's customer master? Do not count customer records that have been logically deleted.",
+    "notes": "Cryptic legacy columns (cust_typ_cd, kyc_rsk_cd); soft-deleted rows flagged with del_flg = 'Y' (587 if not excluded).",
+    "gold": [
+      {
+        "source": "banking",
+        "sql": "SELECT COUNT(*) AS customers FROM core.cust_mstr WHERE cust_typ_cd = 'I' AND kyc_rsk_cd = 'H' AND del_flg = 'N' AND onbrd_dt >= '2025-01-01' AND onbrd_dt < '2026-01-01'"
+      }
+    ]
+  },
+  {
+    "id": "BNK03",
+    "category": "join",
+    "difficulty": "medium",
+    "question": "Considering card authorization requests from January 1 through June 30, 2026, which merchant category group had the highest decline rate (share of requests that were not approved)? Give the group name and the number of declined requests in that group over the period.",
+    "notes": "Requires joining authorizations to the MCC lookup and grouping by mcc_grp (not individual MCC). Rate, not count: High Risk has more declines (6,751) but a lower rate (27.1% vs 34.4%).",
+    "gold": [
+      {
+        "source": "banking",
+        "sql": "SELECT m.mcc_grp, SUM(CASE WHEN a.resp_cd <> '00' THEN 1 ELSE 0 END) AS declined_auths FROM cards.auth_log a JOIN cards.mcc_lkp m ON m.mcc = a.mcc WHERE a.auth_ts >= '2026-01-01' AND a.auth_ts < '2026-07-01' GROUP BY m.mcc_grp ORDER BY 1.0 * SUM(CASE WHEN a.resp_cd <> '00' THEN 1 ELSE 0 END) / COUNT(*) DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "BNK04",
+    "category": "join",
+    "difficulty": "hard",
+    "question": "How many deposit accounts that have not been closed are held at branches belonging to the bank's Midwest Region?",
+    "notes": "Branch network is a self-referencing hierarchy (region -> district -> branch); accounts point at branches, two levels below the region. Dormant/frozen accounts are still open.",
+    "gold": [
+      {
+        "source": "banking",
+        "sql": "SELECT COUNT(*) AS open_accounts FROM core.acct_mstr a JOIN core.brnch_mstr b ON b.brnch_id = a.brnch_id JOIN core.brnch_mstr d ON d.brnch_id = b.parnt_brnch_id JOIN core.brnch_mstr r ON r.brnch_id = d.parnt_brnch_id WHERE r.brnch_nm = 'Midwest Region' AND a.acct_stat_cd <> 'C'"
+      }
+    ]
+  },
+  {
+    "id": "BNK05",
+    "category": "trap",
+    "difficulty": "hard",
+    "question": "What is the combined current ledger balance (all transactions posted through June 30, 2026) of all deposit accounts that are not denominated in US dollars, expressed in US dollars? Convert each currency using its most recent exchange rate effective on or before 2026-06-30, and round the result to cents.",
+    "notes": "Decoy core.acct_bal_snap is a stale 2026-03-31 snapshot; balances must be derived from core.txn_hist where txn_amt is unsigned and dr_cr_ind gives the direction. FX rates are effective-dated (core.fx_rt_hist).",
+    "tolerance": 0.0001,
+    "gold": [
+      {
+        "source": "banking",
+        "sql": "WITH bal AS (SELECT a.ccy_cd, SUM(CASE WHEN t.dr_cr_ind = 'C' THEN t.txn_amt ELSE -t.txn_amt END) AS bal FROM core.txn_hist t JOIN core.acct_mstr a ON a.acct_id = t.acct_id WHERE a.ccy_cd <> 'USD' GROUP BY a.ccy_cd), rt AS (SELECT f.ccy_cd, f.usd_rt FROM core.fx_rt_hist f WHERE f.eff_dt = (SELECT MAX(f2.eff_dt) FROM core.fx_rt_hist f2 WHERE f2.ccy_cd = f.ccy_cd AND f2.eff_dt <= '2026-06-30')) SELECT CAST(SUM(b.bal * r.usd_rt) AS decimal(18,2)) AS usd_equivalent FROM bal b JOIN rt r ON r.ccy_cd = b.ccy_cd"
+      }
+    ]
+  },
+  {
+    "id": "BNK06",
+    "category": "trap",
+    "difficulty": "medium",
+    "question": "What was the bank's net fee income from US-dollar accounts in calendar year 2025 (by transaction value date), i.e. fees charged to customers minus fees refunded to them?",
+    "notes": "Fee refunds use code F09 (category FRF), which looks like another fee code; summing every F* code gives 1,143,969.90 and fees alone 794,258.90.",
+    "gold": [
+      {
+        "source": "banking",
+        "sql": "SELECT SUM(CASE WHEN l.txn_cat = 'FEE' THEN t.txn_amt WHEN l.txn_cat = 'FRF' THEN -t.txn_amt ELSE 0 END) AS net_fee_income FROM core.txn_hist t JOIN core.txn_cd_lkp l ON l.txn_cd = t.txn_cd JOIN core.acct_mstr a ON a.acct_id = t.acct_id WHERE a.ccy_cd = 'USD' AND t.val_dt >= '2025-01-01' AND t.val_dt < '2026-01-01'"
+      }
+    ]
+  },
+  {
+    "id": "BNK07",
+    "category": "complex-sql",
+    "difficulty": "hard",
+    "question": "An installment is past due when its due date is before July 1, 2026 and the payments recorded against it total less than the installment amount; days past due are counted from the due date to July 1, 2026. As of July 1, 2026, how many active loans (not closed and not charged off) have at least one installment that is more than 90 days past due?",
+    "notes": "Installments can be paid late, in two parts, or short; must aggregate payments per installment. Decoy: loan_mstr.dlq_bkt_cd is a stale 2026-03-31 batch value (783 loans in '90+').",
+    "gold": [
+      {
+        "source": "banking",
+        "sql": "WITH paid AS (SELECT loan_id, inst_no, SUM(pmt_amt) AS amt FROM lending.rpmt_txn GROUP BY loan_id, inst_no) SELECT COUNT(DISTINCT s.loan_id) AS loans_90_plus FROM lending.rpmt_sched s JOIN lending.loan_mstr l ON l.loan_id = s.loan_id LEFT JOIN paid p ON p.loan_id = s.loan_id AND p.inst_no = s.inst_no WHERE l.loan_stat_cd = 'ACTV' AND s.due_dt < date '2026-07-01' - 90 AND COALESCE(p.amt, 0) < s.due_amt"
+      }
+    ]
+  },
+  {
+    "id": "BNK08",
+    "category": "semi-structured",
+    "difficulty": "hard",
+    "question": "Each fraud alert records the list of detection rules that fired for it. Among alerts raised in calendar year 2025 that were confirmed as fraud, which detection rule appears in the most alerts, and in how many of those alerts does it appear?",
+    "notes": "rule_hits is a JSON array of {rule, w} objects; needs OPENJSON / jsonb_array_elements. Runner-up BLACKLIST_MERCH with 1,090.",
+    "gold": [
+      {
+        "source": "banking",
+        "sql": "SELECT e->>'rule' AS rule_name, COUNT(*) AS confirmed_alerts FROM risk.frd_alrt a CROSS JOIN LATERAL jsonb_array_elements(a.rule_hits) e WHERE a.alrt_stat = 'CONFIRMED' AND a.crt_ts >= '2025-01-01' AND a.crt_ts < '2026-01-01' GROUP BY e->>'rule' ORDER BY COUNT(*) DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "BNK09",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "Some corporate banking clients are linked to a marketplace business account. Considering only corporate clients whose linked marketplace business account is in the Healthcare industry, how many of their loans are currently active (not closed or charged off), and what is the total original principal of those loans?",
+    "notes": "Bank corp_prfl.biz_id references Accounts business_accounts.biz_id; 'Healthcare' is both an industry and a segment value in the marketplace data - the question asks for industry.",
+    "gold": [
+      {
+        "source": "accounts",
+        "sql": "SELECT string_agg(biz_id::text, ',') AS biz_ids FROM public.business_accounts WHERE industry = 'Healthcare'"
+      },
+      {
+        "source": "banking",
+        "sql": "SELECT COUNT(*) AS active_loans, SUM(l.prin_amt) AS total_principal FROM lending.loan_mstr l JOIN core.corp_prfl c ON c.cust_no = l.cust_no WHERE l.loan_stat_cd = 'ACTV' AND c.biz_id IN ({{prev_raw}})"
+      }
+    ]
+  },
+  {
+    "id": "BNK10",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "Some individual bank customers are linked to a marketplace user account. Among those linked customers, find the one who received the largest total of salary/payroll credits into US-dollar accounts during calendar year 2025. What is that customer's marketplace user reference, and which marketplace home city is that user registered in?",
+    "notes": "The marketplace link lives in the EAV table core.cust_xattr (attr_cd = 'MKT_UREF'). Runner-up U00051537 (37,933.53 vs 39,915.63).",
+    "gold": [
+      {
+        "source": "banking",
+        "sql": "SELECT x.attr_val AS user_ref FROM core.txn_hist t JOIN core.acct_mstr a ON a.acct_id = t.acct_id JOIN core.cust_xattr x ON x.cust_no = a.cust_no AND x.attr_cd = 'MKT_UREF' WHERE t.txn_cd = 'S01' AND a.ccy_cd = 'USD' AND t.val_dt >= '2025-01-01' AND t.val_dt < '2026-01-01' GROUP BY x.attr_val ORDER BY SUM(t.txn_amt) DESC LIMIT 1"
+      },
+      {
+        "source": "accounts",
+        "sql": "SELECT u.user_ref, c.city_name FROM public.users u JOIN public.cities c ON c.city_id = u.home_city_id WHERE u.user_ref = '{{prev}}'"
+      }
+    ]
+  }
+]

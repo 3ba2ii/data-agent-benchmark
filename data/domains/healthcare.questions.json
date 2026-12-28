@@ -1,0 +1,144 @@
+[
+  {
+    "id": "HLT01",
+    "category": "single-table",
+    "difficulty": "easy",
+    "question": "How many telehealth visits were completed in Q1 2026 (visit start from 2026-01-01 up to but excluding 2026-04-01)?",
+    "notes": "Encounter class codes are HL7 ActCodes (VR = virtual/telehealth); cancelled visits excluded.",
+    "gold": [
+      {
+        "source": "healthcare",
+        "sql": "SELECT COUNT(*) AS visits FROM public.encounters WHERE enc_class = 'VR' AND enc_status = 'Completed' AND admit_at >= '2026-01-01' AND admit_at < '2026-04-01'"
+      }
+    ]
+  },
+  {
+    "id": "HLT02",
+    "category": "single-table",
+    "difficulty": "medium",
+    "question": "What was the average length of stay of inpatient admissions discharged during calendar year 2025, measured as the number of calendar days between the admission date and the discharge date? Round to 2 decimals.",
+    "notes": "Inpatient = enc_class 'IMP'; filter on discharge date, not admission date.",
+    "gold": [
+      {
+        "source": "healthcare",
+        "sql": "SELECT ROUND(AVG((discharge_at::date - admit_at::date)::numeric), 2) AS avg_los_days FROM public.encounters WHERE enc_class = 'IMP' AND discharge_at >= '2025-01-01' AND discharge_at < '2026-01-01'"
+      }
+    ]
+  },
+  {
+    "id": "HLT03",
+    "category": "join",
+    "difficulty": "medium",
+    "question": "Among insurance claims submitted in calendar year 2025, which payer had the highest denial rate (claims currently in Denied status divided by all of its claims), and what was that rate as a percentage rounded to 2 decimals?",
+    "notes": "Claims live in the billing schema; payer names in dbo.payers. Decoy: legacy.clm_hdr.",
+    "gold": [
+      {
+        "source": "healthcare",
+        "sql": "SELECT y.payer_name, ROUND(100.0 * SUM(CASE WHEN c.claim_status = 'Denied' THEN 1 ELSE 0 END) / COUNT(*), 2) AS denial_rate_pct FROM billing.claims c JOIN public.payers y ON y.payer_id = c.payer_id WHERE c.submitted_on BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY y.payer_name ORDER BY 2 DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "HLT04",
+    "category": "join",
+    "difficulty": "hard",
+    "question": "How many completed inpatient admissions that started in calendar year 2025 had a primary (principal) diagnosis falling under the ICD chapter 'Diseases of the circulatory system'?",
+    "notes": "Diagnosis codes roll up code -> category -> chapter; the primary flag is not always dx_seq 1.",
+    "gold": [
+      {
+        "source": "healthcare",
+        "sql": "SELECT COUNT(*) AS admissions FROM public.encounter_diagnoses d JOIN public.encounters e ON e.encounter_id = d.encounter_id JOIN public.icd_codes l ON l.icd_code = d.icd_code JOIN public.icd_codes cat ON cat.icd_code = l.parent_code JOIN public.icd_codes ch ON ch.icd_code = cat.parent_code WHERE d.is_primary = true AND e.enc_class = 'IMP' AND e.enc_status = 'Completed' AND e.admit_at >= '2025-01-01' AND e.admit_at < '2026-01-01' AND ch.description = 'Diseases of the circulatory system'"
+      }
+    ]
+  },
+  {
+    "id": "HLT05",
+    "category": "trap",
+    "difficulty": "medium",
+    "question": "What is the total amount actually paid by insurers on claims for encounters that started in January 2025?",
+    "notes": "Decoy: legacy.clm_hdr (retired billing extract, pre-adjudication amt_pd). Use billing.claims.paid_amount.",
+    "gold": [
+      {
+        "source": "healthcare",
+        "sql": "SELECT SUM(c.paid_amount) AS paid FROM billing.claims c JOIN public.encounters e ON e.encounter_id = c.encounter_id WHERE e.admit_at >= '2025-01-01' AND e.admit_at < '2025-02-01'"
+      }
+    ]
+  },
+  {
+    "id": "HLT06",
+    "category": "trap",
+    "difficulty": "easy",
+    "question": "How many emergency department visits started in March 2025?",
+    "notes": "Decoy: dbo.kpi_cache_monthly ED_VISITS is an incomplete BI cache. ED = enc_class 'EMER'.",
+    "gold": [
+      {
+        "source": "healthcare",
+        "sql": "SELECT COUNT(*) AS ed_visits FROM public.encounters WHERE enc_class = 'EMER' AND admit_at >= '2025-03-01' AND admit_at < '2025-04-01'"
+      }
+    ]
+  },
+  {
+    "id": "HLT07",
+    "category": "complex-sql",
+    "difficulty": "hard",
+    "question": "Consider inpatient stays discharged in calendar year 2025 where the patient was discharged alive (discharge disposition other than Expired). For how many of them was the same patient record's next inpatient admission (by admission time) started after the discharge and within 30 days (30 x 24 hours) of it?",
+    "notes": "30-day readmissions via LEAD over inpatient encounters per patient.",
+    "gold": [
+      {
+        "source": "healthcare",
+        "sql": "WITH ip AS (SELECT patient_id, admit_at, discharge_at, discharge_disposition, LEAD(admit_at) OVER (PARTITION BY patient_id ORDER BY admit_at) AS next_admit FROM public.encounters WHERE enc_class = 'IMP' AND enc_status <> 'Cancelled') SELECT COUNT(*) AS readmissions FROM ip WHERE discharge_at >= '2025-01-01' AND discharge_at < '2026-01-01' AND discharge_disposition <> 'Expired' AND next_admit > discharge_at AND next_admit <= discharge_at + interval '30 days'"
+      }
+    ]
+  },
+  {
+    "id": "HLT08",
+    "category": "complex-sql",
+    "difficulty": "hard",
+    "question": "How many unique patients had at least one completed telehealth visit in Q1 2026? Duplicate patient registrations that were merged into a surviving record must be counted as that surviving patient.",
+    "notes": "Soft-deleted duplicates (is_deleted, merged_into_patient_id) still own historical encounters.",
+    "gold": [
+      {
+        "source": "healthcare",
+        "sql": "SELECT COUNT(DISTINCT COALESCE(p.merged_into_patient_id, p.patient_id)) AS patients FROM public.encounters e JOIN public.patients p ON p.patient_id = e.patient_id WHERE e.enc_class = 'VR' AND e.enc_status = 'Completed' AND e.admit_at >= '2026-01-01' AND e.admit_at < '2026-04-01'"
+      }
+    ]
+  },
+  {
+    "id": "HLT09",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "How many distinct company employees from the Engineering division (any of its groups or teams) had an inpatient admission starting in calendar year 2025 whose primary diagnosis was heart failure (any code in ICD category I50)?",
+    "notes": "Clinic patients.employer_emp_no -> People employees.emp_no; Engineering subtree in the department hierarchy.",
+    "gold": [
+      {
+        "source": "healthcare",
+        "sql": "SELECT string_agg('''' || x.employer_emp_no || '''', ',') AS emps FROM (SELECT DISTINCT p.employer_emp_no FROM public.encounters e JOIN public.patients p ON p.patient_id = e.patient_id JOIN public.encounter_diagnoses d ON d.encounter_id = e.encounter_id JOIN public.icd_codes l ON l.icd_code = d.icd_code WHERE e.enc_class = 'IMP' AND e.admit_at >= '2025-01-01' AND e.admit_at < '2026-01-01' AND d.is_primary AND l.parent_code = 'I50' AND p.employer_emp_no IS NOT NULL) x"
+      },
+      {
+        "source": "hr",
+        "sql": "WITH RECURSIVE sub AS (SELECT dept_id FROM public.departments WHERE dept_name = 'Engineering' UNION ALL SELECT d.dept_id FROM public.departments d JOIN sub s ON d.parent_dept_id = s.dept_id) SELECT COUNT(*) AS employees FROM public.employees e WHERE e.dept_id IN (SELECT dept_id FROM sub) AND e.emp_no IN ({{prev_raw}})"
+      }
+    ]
+  },
+  {
+    "id": "HLT10",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "Take the company employees linked (via the employer employee number on the patient record each encounter is filed under, including soft-deleted or merged patient records) to an emergency department encounter of any status admitted between 2026-01-01 and 2026-01-07 (inclusive). Resolving each employee number through the HR employee records, how many of their marketplace rider accounts are currently in Active status?",
+    "notes": "Three hops: Clinic (employer_emp_no) -> People (emp_no -> user_ref) -> Accounts (users.status).",
+    "gold": [
+      {
+        "source": "healthcare",
+        "sql": "SELECT string_agg('''' || x.employer_emp_no || '''', ',') AS emps FROM (SELECT DISTINCT p.employer_emp_no FROM public.encounters e JOIN public.patients p ON p.patient_id = e.patient_id WHERE e.enc_class = 'EMER' AND e.admit_at >= '2026-01-01' AND e.admit_at < '2026-01-08' AND p.employer_emp_no IS NOT NULL) x"
+      },
+      {
+        "source": "hr",
+        "sql": "SELECT string_agg('''' || user_ref || '''', ',') AS refs FROM public.employees WHERE emp_no IN ({{prev_raw}}) AND user_ref IS NOT NULL"
+      },
+      {
+        "source": "accounts",
+        "sql": "SELECT COUNT(*) AS active_accounts FROM public.users WHERE user_ref IN ({{prev_raw}}) AND status = 'Active'"
+      }
+    ]
+  }
+]

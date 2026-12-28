@@ -1,0 +1,682 @@
+[
+  {
+    "id": "Q01",
+    "category": "single-table",
+    "difficulty": "easy",
+    "question": "How many registered users are currently Active and signed up through the Partner platform?",
+    "notes": "Decoys: legacy.users_v1, users_bak_20250301, report_cache_user_counts.",
+    "gold": [
+      {
+        "source": "accounts",
+        "sql": "SELECT COUNT(*) AS users FROM public.users WHERE signup_platform = 'Partner' AND status = 'Active'"
+      }
+    ]
+  },
+  {
+    "id": "Q02",
+    "category": "single-table",
+    "difficulty": "easy",
+    "question": "How many app releases have been pulled?",
+    "gold": [
+      {
+        "source": "releases",
+        "sql": "SELECT COUNT(*) AS pulled FROM app.releases WHERE is_pulled"
+      }
+    ]
+  },
+  {
+    "id": "Q03",
+    "category": "single-table",
+    "difficulty": "easy",
+    "question": "How many support tickets were opened through the Phone channel in March 2026?",
+    "gold": [
+      {
+        "source": "support",
+        "sql": "SELECT COUNT(*) AS tickets FROM sup.tickets WHERE channel = 'Phone' AND opened_at >= '2026-03-01' AND opened_at < '2026-04-01'"
+      }
+    ]
+  },
+  {
+    "id": "Q04",
+    "category": "single-table",
+    "difficulty": "easy",
+    "question": "How many identity verifications failed?",
+    "gold": [
+      {
+        "source": "onboarding",
+        "sql": "SELECT COUNT(*) AS failed FROM kyc.verifications WHERE result = 'F'"
+      }
+    ]
+  },
+  {
+    "id": "Q05",
+    "category": "single-table",
+    "difficulty": "easy",
+    "question": "What was the average API request payload size in KB across all API samples taken in 2026? Round to 1 decimal place.",
+    "gold": [
+      {
+        "source": "app-analytics",
+        "sql": "SELECT ROUND(AVG(payload_kb), 1) AS avg_kb FROM evt.api_samples WHERE sampled_at >= '2026-01-01' AND sampled_at < '2027-01-01'"
+      }
+    ]
+  },
+  {
+    "id": "Q06",
+    "category": "single-table",
+    "difficulty": "easy",
+    "question": "How many trips were requested in January 2026 (all trip records, any outcome)?",
+    "notes": "Decoys: app-analytics client_reported_trips (self-reported), stg.trp_evt_import, ops.trp_daily_agg.",
+    "gold": [
+      {
+        "source": "trips",
+        "sql": "SELECT COUNT(*) AS trips FROM ops.trp_evt WHERE trp_utc >= '2026-01-01' AND trp_utc < '2026-02-01'"
+      }
+    ]
+  },
+  {
+    "id": "Q07",
+    "category": "single-table",
+    "difficulty": "easy",
+    "question": "How many of the business accounts that users can belong to are in the Education segment?",
+    "notes": "Billing crm.accounts (with subsidiaries) and the warehouse SCD2 dimension give different counts.",
+    "gold": [
+      {
+        "source": "accounts",
+        "sql": "SELECT COUNT(*) AS accounts FROM public.business_accounts WHERE segment = 'Education'"
+      }
+    ]
+  },
+  {
+    "id": "Q08",
+    "category": "join",
+    "difficulty": "medium",
+    "question": "Which city is the home city of the most registered users? Give the city name.",
+    "gold": [
+      {
+        "source": "accounts",
+        "sql": "SELECT c.city_name FROM public.users u JOIN public.cities c ON c.city_id = u.home_city_id GROUP BY c.city_name ORDER BY COUNT(*) DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "Q09",
+    "category": "join",
+    "difficulty": "medium",
+    "question": "Apart from completed trips, which trip outcome status is the most common? Give its name.",
+    "notes": "Legacy cryptic naming (ops.trp_evt / ops.st_lkp).",
+    "gold": [
+      {
+        "source": "trips",
+        "sql": "SELECT s.st_nm FROM ops.trp_evt e JOIN ops.st_lkp s ON s.st_cd = e.st_cd WHERE s.st_nm <> 'COMPLETED' GROUP BY s.st_nm ORDER BY COUNT(*) DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "Q10",
+    "category": "join",
+    "difficulty": "medium",
+    "question": "Which driver (name and licence plate) has completed the most trips?",
+    "gold": [
+      {
+        "source": "trips",
+        "sql": "SELECT d.drv_nm, d.plt_no FROM ops.trp_evt e JOIN ops.drv d ON d.drv_id = e.drv_id JOIN ops.st_lkp s ON s.st_cd = e.st_cd WHERE s.st_nm = 'COMPLETED' GROUP BY d.drv_id, d.drv_nm, d.plt_no ORDER BY COUNT(*) DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "Q11",
+    "category": "join",
+    "difficulty": "medium",
+    "question": "Among app releases with at least 1,000 update attempts, which release has the highest failure rate (share of attempts with outcome 'Failed')? Give its platform, version, and the failure rate as a percentage rounded to 1 decimal place.",
+    "gold": [
+      {
+        "source": "releases",
+        "sql": "SELECT f.platform, f.version, ROUND(100.0 * SUM(CASE WHEN a.outcome = 'Failed' THEN 1 ELSE 0 END) / COUNT(*), 1) AS failure_pct FROM app.update_attempts a JOIN app.releases f ON f.release_id = a.release_id GROUP BY f.release_id, f.platform, f.version HAVING COUNT(*) >= 1000 ORDER BY 1.0 * SUM(CASE WHEN a.outcome = 'Failed' THEN 1 ELSE 0 END) / COUNT(*) DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "Q12",
+    "category": "join",
+    "difficulty": "medium",
+    "question": "Which verification center processed the most identity verifications submitted in calendar year 2025?",
+    "gold": [
+      {
+        "source": "onboarding",
+        "sql": "SELECT c.center_name FROM kyc.verifications v JOIN kyc.batches b ON b.batch_id = v.batch_id JOIN kyc.review_queues q ON q.queue_id = b.queue_id JOIN kyc.centers c ON c.center_id = q.center_id WHERE v.submitted_at >= '2025-01-01' AND v.submitted_at < '2026-01-01' GROUP BY c.center_name ORDER BY COUNT(*) DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "Q13",
+    "category": "join",
+    "difficulty": "medium",
+    "question": "Which issue category is the most common among identity document checks that found an issue?",
+    "gold": [
+      {
+        "source": "onboarding",
+        "sql": "SELECT i.category FROM kyc.document_checks d JOIN kyc.issue_codes i ON i.issue_code = d.issue_code GROUP BY i.category ORDER BY COUNT(*) DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "Q14",
+    "category": "join",
+    "difficulty": "medium",
+    "question": "Which support case category has the most tickets currently in the Escalated state?",
+    "gold": [
+      {
+        "source": "support",
+        "sql": "SELECT c.category_name FROM sup.tickets t JOIN sup.case_categories c ON c.category_id = t.category_id WHERE t.state = 'Escalated' GROUP BY c.category_name ORDER BY COUNT(*) DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "Q15",
+    "category": "single-table",
+    "difficulty": "easy",
+    "question": "What is the total amount in USD of goodwill refunds with reason FARE_DISPUTE? Round to 2 decimal places.",
+    "gold": [
+      {
+        "source": "support",
+        "sql": "SELECT SUM(amount_usd) AS total FROM sup.refunds WHERE reason_code = 'FARE_DISPUTE' AND is_goodwill"
+      }
+    ]
+  },
+  {
+    "id": "Q16",
+    "category": "join",
+    "difficulty": "hard",
+    "question": "How many registered users whose home city is in the Western Europe region belong to business accounts based in Japan (country code JP)?",
+    "gold": [
+      {
+        "source": "accounts",
+        "sql": "SELECT COUNT(*) AS users FROM public.users u JOIN public.cities c ON c.city_id = u.home_city_id JOIN public.regions r ON r.region_id = c.region_id JOIN public.business_accounts b ON b.biz_id = u.biz_id WHERE r.region_name = 'Western Europe' AND b.country_code = 'JP'"
+      }
+    ]
+  },
+  {
+    "id": "Q17",
+    "category": "trap",
+    "difficulty": "medium",
+    "question": "How many trip records exist for rider U00000011 (any outcome)?",
+    "notes": "app-analytics has a self-reported client_reported_trips count for this user; the trip records are authoritative.",
+    "gold": [
+      {
+        "source": "trips",
+        "sql": "SELECT COUNT(*) AS trips FROM ops.trp_evt WHERE rdr_ref = 'U00000011'"
+      }
+    ]
+  },
+  {
+    "id": "Q18",
+    "category": "trap",
+    "difficulty": "easy",
+    "question": "How many app update attempts have failed in total?",
+    "notes": "Decoy: app.update_attempts_archive_2024. RolledBack is not Failed.",
+    "gold": [
+      {
+        "source": "releases",
+        "sql": "SELECT COUNT(*) AS failed FROM app.update_attempts WHERE outcome = 'Failed'"
+      }
+    ]
+  },
+  {
+    "id": "Q19",
+    "category": "trap",
+    "difficulty": "medium",
+    "question": "What was the average CSAT score of support tickets opened in January 2026? Round to 2 decimal places.",
+    "notes": "Decoy: sup.csat_monthly_cache. Integer AVG pitfall in T-SQL.",
+    "gold": [
+      {
+        "source": "support",
+        "sql": "SELECT ROUND(AVG(csat), 2) AS avg_csat FROM sup.tickets WHERE opened_at >= '2026-01-01' AND opened_at < '2026-02-01' AND csat IS NOT NULL"
+      }
+    ]
+  },
+  {
+    "id": "Q20",
+    "category": "trap",
+    "difficulty": "medium",
+    "question": "How many identity verifications submitted in 2026 have not been approved yet?",
+    "gold": [
+      {
+        "source": "onboarding",
+        "sql": "SELECT COUNT(*) AS pending FROM kyc.verifications WHERE submitted_at >= '2026-01-01' AND submitted_at < '2027-01-01' AND approved_at IS NULL"
+      }
+    ]
+  },
+  {
+    "id": "Q21",
+    "category": "trap",
+    "difficulty": "medium",
+    "question": "How many pickup zones are currently in Restricted status?",
+    "notes": "Cryptic names: ops.zn.zn_st. Decoy: ops.zn_hist.",
+    "gold": [
+      {
+        "source": "trips",
+        "sql": "SELECT COUNT(*) AS zones FROM ops.zn WHERE zn_st = 'Restricted'"
+      }
+    ]
+  },
+  {
+    "id": "Q22",
+    "category": "trap",
+    "difficulty": "medium",
+    "question": "How many trips ended with status VEHICLE_BREAKDOWN (legacy status code 0x124) in 2025?",
+    "notes": "st_cd is stored in decimal (292); hex is only in ops.st_lkp. Decoy: ops.trp_daily_agg.",
+    "gold": [
+      {
+        "source": "trips",
+        "sql": "SELECT COUNT(*) AS trips FROM ops.trp_evt e JOIN ops.st_lkp s ON s.st_cd = e.st_cd WHERE s.st_nm = 'VEHICLE_BREAKDOWN' AND e.trp_utc >= '2025-01-01' AND e.trp_utc < '2026-01-01'"
+      }
+    ]
+  },
+  {
+    "id": "Q23",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "What is the home city of the rider with the most trip records?",
+    "gold": [
+      {
+        "source": "trips",
+        "sql": "SELECT rdr_ref FROM ops.trp_evt GROUP BY rdr_ref ORDER BY COUNT(*) DESC LIMIT 1"
+      },
+      {
+        "source": "accounts",
+        "sql": "SELECT c.city_name FROM public.users u JOIN public.cities c ON c.city_id = u.home_city_id WHERE u.user_ref = '{{prev}}'"
+      }
+    ]
+  },
+  {
+    "id": "Q24",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "Which business account does user U00000003 belong to, and how many support tickets has that user opened?",
+    "gold": [
+      {
+        "source": "support",
+        "sql": "SELECT COUNT(*) FROM sup.tickets WHERE user_ref = 'U00000003'"
+      },
+      {
+        "source": "accounts",
+        "sql": "SELECT b.biz_name, {{prev_raw}} AS tickets FROM public.users u JOIN public.business_accounts b ON b.biz_id = u.biz_id WHERE u.user_ref = 'U00000003'"
+      }
+    ]
+  },
+  {
+    "id": "Q25",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "Which city piloted the app release with the highest failure rate among releases with at least 1,000 update attempts? Give the city name.",
+    "gold": [
+      {
+        "source": "releases",
+        "sql": "SELECT f.pilot_city_id FROM app.update_attempts a JOIN app.releases f ON f.release_id = a.release_id GROUP BY f.release_id, f.pilot_city_id HAVING COUNT(*) >= 1000 ORDER BY 1.0 * SUM(CASE WHEN a.outcome = 'Failed' THEN 1 ELSE 0 END) / COUNT(*) DESC LIMIT 1"
+      },
+      {
+        "source": "accounts",
+        "sql": "SELECT city_name FROM public.cities WHERE city_id = {{prev_raw}}"
+      }
+    ]
+  },
+  {
+    "id": "Q26",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "Which verification center verified user U00012345, and which business account does that user belong to?",
+    "gold": [
+      {
+        "source": "onboarding",
+        "sql": "SELECT c.center_name FROM kyc.verifications v JOIN kyc.batches b ON b.batch_id = v.batch_id JOIN kyc.review_queues q ON q.queue_id = b.queue_id JOIN kyc.centers c ON c.center_id = q.center_id WHERE v.user_ref = 'U00012345'"
+      },
+      {
+        "source": "accounts",
+        "sql": "SELECT '{{prev}}' AS center_name, b.biz_name FROM public.users u JOIN public.business_accounts b ON b.biz_id = u.biz_id WHERE u.user_ref = 'U00012345'"
+      }
+    ]
+  },
+  {
+    "id": "Q27",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "How many trip records exist for the user who received the most refunds?",
+    "gold": [
+      {
+        "source": "support",
+        "sql": "SELECT user_ref FROM sup.refunds GROUP BY user_ref ORDER BY COUNT(*) DESC LIMIT 1"
+      },
+      {
+        "source": "trips",
+        "sql": "SELECT COUNT(*) AS trips FROM ops.trp_evt WHERE rdr_ref = '{{prev}}'"
+      }
+    ]
+  },
+  {
+    "id": "Q28",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "What is the home city of user U00000101, and what is that user's average daily app CPU usage percentage? Round the CPU figure to 2 decimal places.",
+    "gold": [
+      {
+        "source": "accounts",
+        "sql": "SELECT c.city_name FROM public.users u JOIN public.cities c ON c.city_id = u.home_city_id WHERE u.user_ref = 'U00000101'"
+      },
+      {
+        "source": "app-analytics",
+        "sql": "SELECT '{{prev}}' AS city_name, ROUND(AVG(avg_cpu_pct), 2) AS avg_cpu FROM evt.daily_app_usage WHERE user_ref = 'U00000101'"
+      }
+    ]
+  },
+  {
+    "id": "Q29",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "How many trip records exist across all users that belong to the business account 'Trey Research Logistics #12332'?",
+    "notes": "Requires passing a set of user refs from accounts to trips.",
+    "gold": [
+      {
+        "source": "accounts",
+        "sql": "SELECT string_agg('''' || u.user_ref || '''', ',') FROM public.users u JOIN public.business_accounts b ON b.biz_id = u.biz_id WHERE b.biz_name = 'Trey Research Logistics #12332'"
+      },
+      {
+        "source": "trips",
+        "sql": "SELECT COUNT(*) AS trips FROM ops.trp_evt WHERE rdr_ref IN ({{prev_raw}})"
+      }
+    ]
+  },
+  {
+    "id": "Q30",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "How many support tickets have been opened by the users whose identity verification was processed in verification batch 4321?",
+    "notes": "Requires passing a set of user refs from onboarding to support.",
+    "gold": [
+      {
+        "source": "onboarding",
+        "sql": "SELECT string_agg('''' || user_ref || '''', ',') FROM kyc.verifications WHERE batch_id = 4321"
+      },
+      {
+        "source": "support",
+        "sql": "SELECT COUNT(*) AS tickets FROM sup.tickets WHERE user_ref IN ({{prev_raw}})"
+      }
+    ]
+  },
+  {
+    "id": "Q31",
+    "category": "complex-sql",
+    "difficulty": "hard",
+    "question": "What was the total net revenue in USD from Fulfilled B2B orders placed in Q1 2026 (January through March)? Net revenue per order line is quantity x unit price x (1 - discount); convert each order to USD using the most recent daily FX rate on or before its order date (USD orders need no conversion). Round to the nearest dollar.",
+    "notes": "FX table has business days only and no USD rows. Decoy: rpt.v_monthly_revenue.",
+    "tolerance": 0.0001,
+    "gold": [
+      {
+        "source": "billing",
+        "sql": "SELECT ROUND(SUM(l.qty * l.unit_price * (1 - l.discount_pct / 100.0) * COALESCE(x.usd_per_unit, 1)), 0) AS net_usd FROM sales.orders o JOIN sales.order_lines l ON l.order_id = o.order_id LEFT JOIN LATERAL (SELECT d.usd_per_unit FROM fx.daily_rates d WHERE d.currency = o.currency AND d.rate_date <= o.order_date ORDER BY d.rate_date DESC LIMIT 1) x ON true WHERE o.status = 'Fulfilled' AND o.order_date >= '2026-01-01' AND o.order_date < '2026-04-01'"
+      }
+    ]
+  },
+  {
+    "id": "Q32",
+    "category": "complex-sql",
+    "difficulty": "hard",
+    "question": "Which sales director's team (everyone who reports to the director, directly or indirectly) placed the most B2B orders in calendar year 2025? Give the director's name.",
+    "notes": "Self-referencing reps hierarchy.",
+    "gold": [
+      {
+        "source": "billing",
+        "sql": "WITH RECURSIVE t AS (SELECT rep_id AS director_id, rep_id FROM sales.reps WHERE title = 'Director' UNION ALL SELECT t.director_id, r.rep_id FROM sales.reps r JOIN t ON r.manager_rep_id = t.rep_id) SELECT d.rep_name FROM t JOIN sales.orders o ON o.rep_id = t.rep_id JOIN sales.reps d ON d.rep_id = t.director_id WHERE o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01' GROUP BY d.rep_id, d.rep_name ORDER BY COUNT(*) DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "Q33",
+    "category": "complex-sql",
+    "difficulty": "hard",
+    "question": "How many B2B orders were placed in 2026 by the customer account 'Tailspin Energy #3' together with all of its subsidiary accounts at every level?",
+    "notes": "Three-level account hierarchy; requires a recursive CTE.",
+    "gold": [
+      {
+        "source": "billing",
+        "sql": "WITH RECURSIVE t AS (SELECT account_id FROM crm.accounts WHERE account_name = 'Tailspin Energy #3' UNION ALL SELECT a.account_id FROM crm.accounts a JOIN t ON a.parent_account_id = t.account_id) SELECT COUNT(*) AS orders FROM sales.orders o JOIN t ON t.account_id = o.account_id WHERE o.order_date >= '2026-01-01' AND o.order_date < '2027-01-01'"
+      }
+    ]
+  },
+  {
+    "id": "Q34",
+    "category": "complex-sql",
+    "difficulty": "medium",
+    "question": "What was the EUR list price of SKU LON-XL on 2025-10-15?",
+    "notes": "Effective-dated price list (valid_to exclusive).",
+    "gold": [
+      {
+        "source": "billing",
+        "sql": "SELECT pl.list_price FROM cat.price_list pl JOIN cat.products p ON p.product_id = pl.product_id WHERE p.sku = 'LON-XL' AND pl.currency = 'EUR' AND pl.valid_from <= '2025-10-15' AND (pl.valid_to IS NULL OR pl.valid_to > '2025-10-15')"
+      }
+    ]
+  },
+  {
+    "id": "Q35",
+    "category": "complex-sql",
+    "difficulty": "medium",
+    "question": "What was the longest gap, in days, between two consecutive B2B orders placed by the customer account 'Lamna Systems #3161'?",
+    "notes": "Window function (LAG).",
+    "gold": [
+      {
+        "source": "billing",
+        "sql": "WITH x AS (SELECT o.order_date, LAG(o.order_date) OVER (ORDER BY o.order_date, o.order_id) AS prev FROM sales.orders o JOIN crm.accounts a ON a.account_id = o.account_id WHERE a.account_name = 'Lamna Systems #3161') SELECT MAX(order_date - prev) AS max_gap_days FROM x"
+      }
+    ]
+  },
+  {
+    "id": "Q36",
+    "category": "complex-sql",
+    "difficulty": "medium",
+    "question": "How many active (not soft-deleted) B2B customer accounts, including subsidiary accounts, placed no orders at all in 2026?",
+    "notes": "Soft delete flag + anti-join.",
+    "gold": [
+      {
+        "source": "billing",
+        "sql": "SELECT COUNT(*) AS accounts FROM crm.accounts a WHERE NOT a.is_deleted AND NOT EXISTS (SELECT 1 FROM sales.orders o WHERE o.account_id = a.account_id AND o.order_date >= '2026-01-01' AND o.order_date < '2027-01-01')"
+      }
+    ]
+  },
+  {
+    "id": "Q37",
+    "category": "complex-sql",
+    "difficulty": "medium",
+    "question": "Which voucher fulfillment channel has the longest average time between B2B order date and issue date, and what is that average in days (rounded to 1 decimal place)?",
+    "gold": [
+      {
+        "source": "billing",
+        "sql": "SELECT f.channel, ROUND(AVG(f.issued_on - o.order_date), 1) AS avg_days FROM sales.fulfillments f JOIN sales.orders o ON o.order_id = f.order_id GROUP BY f.channel ORDER BY AVG(f.issued_on - o.order_date) DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "Q38",
+    "category": "semi-structured",
+    "difficulty": "medium",
+    "question": "How many membership plans include cancellation protection, and which of those plans allows the highest maximum number of claims? Give the plan name.",
+    "notes": "Perks are nested JSON (perks.cancellationProtection, limits.maxClaims).",
+    "gold": [
+      {
+        "source": "memberships",
+        "sql": "SELECT COUNT(*) OVER () AS plans_with_cancellation_protection, plan_name FROM mem.plans WHERE perks_json -> 'perks' ->> 'cancellationProtection' = 'true' ORDER BY (perks_json -> 'limits' ->> 'maxClaims')::int DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "Q39",
+    "category": "semi-structured",
+    "difficulty": "hard",
+    "question": "What was the total compensation amount (sum of quantity x amount over every compensation item) for membership claim reviews completed at the Krakow hub in March 2026? Answer in USD rounded to 2 decimal places.",
+    "notes": "Compensation items are a JSON array per review.",
+    "gold": [
+      {
+        "source": "memberships",
+        "sql": "SELECT SUM((p ->> 'qty')::int * (p ->> 'amountUsd')::numeric) AS compensation_usd FROM mem.claim_reviews j CROSS JOIN LATERAL jsonb_array_elements(j.items_json) p WHERE j.review_hub = 'Krakow' AND j.completed_at >= '2026-03-01' AND j.completed_at < '2026-04-01'"
+      }
+    ]
+  },
+  {
+    "id": "Q40",
+    "category": "semi-structured",
+    "difficulty": "hard",
+    "question": "How many memberships sold with promo code STUDENT25 have at least one claim in Paid status?",
+    "notes": "Promo code lives in an EAV table.",
+    "gold": [
+      {
+        "source": "memberships",
+        "sql": "SELECT COUNT(*) AS memberships FROM mem.membership_attrs a WHERE a.attr_name = 'promo_code' AND a.attr_value = 'STUDENT25' AND EXISTS (SELECT 1 FROM mem.claims c WHERE c.membership_id = a.membership_id AND c.status = 'Paid')"
+      }
+    ]
+  },
+  {
+    "id": "Q41",
+    "category": "semi-structured",
+    "difficulty": "medium",
+    "question": "How many membership claims were opened outside their membership's coverage period (before the start date or after the end date)?",
+    "gold": [
+      {
+        "source": "memberships",
+        "sql": "SELECT COUNT(*) AS claims FROM mem.claims c JOIN mem.memberships m ON m.membership_id = c.membership_id WHERE c.opened_on < m.start_date OR c.opened_on > m.end_date"
+      }
+    ]
+  },
+  {
+    "id": "Q42",
+    "category": "semi-structured",
+    "difficulty": "hard",
+    "question": "How many CancellationFee claims were filed against memberships whose plan does NOT include cancellation protection, and what percentage of those claims were Denied (rounded to 1 decimal place)?",
+    "gold": [
+      {
+        "source": "memberships",
+        "sql": "SELECT COUNT(*) AS claims, ROUND(100.0 * SUM(CASE WHEN c.status = 'Denied' THEN 1 ELSE 0 END) / COUNT(*), 1) AS denied_pct FROM mem.claims c JOIN mem.memberships m ON m.membership_id = c.membership_id JOIN mem.plans p ON p.plan_code = m.plan_code WHERE c.claim_type = 'CancellationFee' AND p.perks_json -> 'perks' ->> 'cancellationProtection' = 'false'"
+      }
+    ]
+  },
+  {
+    "id": "Q43",
+    "category": "warehouse",
+    "difficulty": "medium",
+    "question": "According to the analytics warehouse, what was total net B2B sales revenue in USD in fiscal Q3 of fiscal year 2026? Round to the nearest dollar.",
+    "notes": "Fiscal calendar (FY starts July) lives in dw.dim_date.",
+    "tolerance": 0.0001,
+    "gold": [
+      {
+        "source": "analytics",
+        "sql": "SELECT ROUND(SUM(f.net_revenue_usd), 0) AS revenue_usd FROM dw.fact_b2b_sales f JOIN dw.dim_date d ON d.date_key = f.date_key WHERE d.fiscal_year = 2026 AND d.fiscal_quarter = 3"
+      }
+    ]
+  },
+  {
+    "id": "Q44",
+    "category": "warehouse",
+    "difficulty": "hard",
+    "question": "According to the analytics warehouse, how much net B2B sales revenue (USD) in calendar year 2025 came from business accounts that were in the Education segment at the time of the sale? Round to the nearest dollar.",
+    "notes": "SCD2: must use the fact's point-in-time biz_sk, not the current row.",
+    "tolerance": 0.0001,
+    "gold": [
+      {
+        "source": "analytics",
+        "sql": "SELECT ROUND(SUM(f.net_revenue_usd), 0) AS revenue_usd FROM dw.fact_b2b_sales f JOIN dw.dim_business_account o ON o.biz_sk = f.biz_sk JOIN dw.dim_date d ON d.date_key = f.date_key WHERE o.segment = 'Education' AND d.calendar_year = 2025"
+      }
+    ]
+  },
+  {
+    "id": "Q45",
+    "category": "trap",
+    "difficulty": "medium",
+    "question": "How many users signed up in April 2026?",
+    "notes": "The warehouse dim_user stops at 2026-03-31; accounts is authoritative.",
+    "gold": [
+      {
+        "source": "accounts",
+        "sql": "SELECT COUNT(*) AS users FROM public.users WHERE signed_up_at >= '2026-04-01' AND signed_up_at < '2026-05-01'"
+      }
+    ]
+  },
+  {
+    "id": "Q46",
+    "category": "warehouse",
+    "difficulty": "hard",
+    "question": "According to the user history in the analytics warehouse, how many users changed status from Active to Dormant during calendar year 2025?",
+    "notes": "SCD2 version chaining.",
+    "gold": [
+      {
+        "source": "analytics",
+        "sql": "SELECT COUNT(*) AS users FROM dw.dim_user h JOIN dw.dim_user c ON c.user_ref = h.user_ref AND c.valid_from = h.valid_to WHERE h.status = 'Active' AND c.status = 'Dormant' AND h.valid_to >= '2025-01-01' AND h.valid_to < '2026-01-01'"
+      }
+    ]
+  },
+  {
+    "id": "Q47",
+    "category": "warehouse",
+    "difficulty": "medium",
+    "question": "Using the analytics warehouse, which region had the most trips in fiscal year 2025 (by the rider's home city)?",
+    "notes": "Star join fact -> dim_user -> dim_city with fiscal_year from dim_date.",
+    "gold": [
+      {
+        "source": "analytics",
+        "sql": "SELECT c.region_name FROM dw.fact_trips_daily f JOIN dw.dim_date d ON d.date_key = f.date_key JOIN dw.dim_user u ON u.user_sk = f.user_sk JOIN dw.dim_city c ON c.city_sk = u.city_sk WHERE d.fiscal_year = 2025 GROUP BY c.region_name ORDER BY SUM(f.trip_count) DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "Q48",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "For the business account with the most registered users, what was its total net B2B sales revenue in USD in calendar year 2025, counting its own customer account and all of its subsidiary accounts that are active (not soft-deleted)? Exclude cancelled orders; net revenue per line is quantity x unit price x (1 - discount), converted to USD with the most recent FX rate on or before each order date. Round to the nearest dollar.",
+    "notes": "accounts biz_id -> billing org_ref 'BIZ-000001' -> recursive subsidiaries -> FX.",
+    "tolerance": 0.0001,
+    "gold": [
+      {
+        "source": "accounts",
+        "sql": "SELECT 'BIZ-' || lpad(biz_id::text, 6, '0') FROM public.users WHERE biz_id IS NOT NULL GROUP BY biz_id ORDER BY COUNT(*) DESC LIMIT 1"
+      },
+      {
+        "source": "billing",
+        "sql": "WITH RECURSIVE t AS (SELECT account_id, is_deleted FROM crm.accounts WHERE org_ref = '{{prev}}' UNION ALL SELECT a.account_id, a.is_deleted FROM crm.accounts a JOIN t ON a.parent_account_id = t.account_id) SELECT ROUND(SUM(l.qty * l.unit_price * (1 - l.discount_pct / 100.0) * COALESCE(x.usd_per_unit, 1)), 0) AS net_usd FROM sales.orders o JOIN t ON t.account_id = o.account_id JOIN sales.order_lines l ON l.order_id = o.order_id LEFT JOIN LATERAL (SELECT d.usd_per_unit FROM fx.daily_rates d WHERE d.currency = o.currency AND d.rate_date <= o.order_date ORDER BY d.rate_date DESC LIMIT 1) x ON true WHERE NOT t.is_deleted AND o.status <> 'Cancelled' AND o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01'"
+      }
+    ]
+  },
+  {
+    "id": "Q49",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "Which membership plan covered user U00000042 on 2026-05-01, and how many support tickets has that user opened?",
+    "notes": "The user's Basic membership ended before that date; a paid plan follows it.",
+    "gold": [
+      {
+        "source": "support",
+        "sql": "SELECT COUNT(*) FROM sup.tickets WHERE user_ref = 'U00000042'"
+      },
+      {
+        "source": "memberships",
+        "sql": "SELECT p.plan_name, {{prev_raw}} AS tickets FROM mem.memberships m JOIN mem.plans p ON p.plan_code = m.plan_code WHERE m.user_ref = 'U00000042' AND '2026-05-01' BETWEEN m.start_date AND m.end_date"
+      }
+    ]
+  },
+  {
+    "id": "Q50",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "Consider the city whose ride credits sold the most units (sum of quantity across all of that city's ride credit products) on non-cancelled B2B orders placed in Q1 2026. Which verification center has processed the most identity verifications for that city's applicant batches?",
+    "notes": "billing city_code -> accounts city_id -> onboarding batches.city_id -> center.",
+    "gold": [
+      {
+        "source": "billing",
+        "sql": "SELECT p.city_code FROM sales.order_lines l JOIN sales.orders o ON o.order_id = l.order_id JOIN cat.products p ON p.product_id = l.product_id WHERE p.product_type = 'Ride' AND o.status <> 'Cancelled' AND o.order_date >= '2026-01-01' AND o.order_date < '2026-04-01' GROUP BY p.city_code ORDER BY SUM(l.qty) DESC LIMIT 1"
+      },
+      {
+        "source": "accounts",
+        "sql": "SELECT city_id FROM public.cities WHERE city_code = '{{prev}}'"
+      },
+      {
+        "source": "onboarding",
+        "sql": "SELECT c.center_name FROM kyc.verifications v JOIN kyc.batches b ON b.batch_id = v.batch_id JOIN kyc.review_queues q ON q.queue_id = b.queue_id JOIN kyc.centers c ON c.center_id = q.center_id WHERE b.city_id = {{prev_raw}} GROUP BY c.center_name ORDER BY COUNT(*) DESC LIMIT 1"
+      }
+    ]
+  }
+]

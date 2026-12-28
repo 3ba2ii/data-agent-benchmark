@@ -1,0 +1,124 @@
+[
+ {
+  "schema": "sup",
+  "name": "kb_articles",
+  "rows": 2500,
+  "columns": [
+   "article_id:id",
+   "title:varchar(160)",
+   "category_id:small",
+   "views:int",
+   "updated_at:datetime2"
+  ]
+ },
+ {
+  "schema": "sup",
+  "name": "ticket_tags",
+  "rows": 90000,
+  "columns": [
+   "ticket_id:int",
+   "tag:varchar(40)",
+   "tagged_at:datetime2"
+  ]
+ },
+ {
+  "schema": "sup",
+  "name": "sla_policies",
+  "rows": 24,
+  "columns": [
+   "policy_id:id",
+   "priority:small",
+   "channel:varchar(10)",
+   "target_hours:int"
+  ]
+ },
+ {
+  "schema": "sup",
+  "name": "survey_invites",
+  "rows": 60000,
+  "columns": [
+   "invite_id:id",
+   "ticket_id:int",
+   "sent_at:datetime2",
+   "responded:bit"
+  ]
+ },
+ {
+  "schema": "sup",
+  "name": "queues",
+  "rows": 40,
+  "columns": [
+   "queue_id:id",
+   "queue_name:varchar(60)",
+   "team:varchar(30)"
+  ]
+ },
+ {
+  "schema": "sup",
+  "name": "macros",
+  "rows": 300,
+  "columns": [
+   "macro_id:id",
+   "macro_name:varchar(80)",
+   "body:varchar(400)",
+   "created_at:datetime2"
+  ]
+ },
+ {
+  "schema": "sup",
+  "name": "tickets_archive_2024",
+  "rows": 50000,
+  "columns": [
+   "ticket_id:id",
+   "user_ref:userref",
+   "opened_at:datetime2",
+   "state:varchar(12)",
+   "csat:small"
+  ]
+ },
+ {
+  "schema": "sup",
+  "name": "agent_shifts",
+  "rows": 20000,
+  "columns": [
+   "shift_id:id",
+   "agent_id:int",
+   "shift_start:datetime2",
+   "shift_end:datetime2"
+  ]
+ },
+ {
+  "schema": "sup",
+  "name": "escalation_contacts",
+  "rows": 120,
+  "columns": [
+   "contact_id:id",
+   "team:varchar(30)",
+   "contact_name:varchar(80)",
+   "email:varchar(120)"
+  ]
+ },
+ {
+  "schema": "sup",
+  "name": "csat_monthly_cache",
+  "rows": 30,
+  "columns": [
+   "month_start:date",
+   "avg_csat:decimal",
+   "responses:int"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "etl_load_log",
+  "rows": 2500,
+  "columns": [
+   "load_id:id",
+   "table_name:varchar(60)",
+   "rows_loaded:int",
+   "started_at:datetime2",
+   "finished_at:datetime2",
+   "status:varchar(12)"
+  ]
+ }
+]

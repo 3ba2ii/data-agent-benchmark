@@ -1,0 +1,64 @@
+# Seven independent PostgreSQL instances hosting the 15 benchmark databases (see config/benchsettings.json).
+# Durability settings are relaxed: this is a disposable, deterministic benchmark dataset.
+x-pg: &pg
+  image: postgres:17
+  environment:
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: ${DBBENCH_PG_PASSWORD}
+  command: >
+    postgres -c shared_buffers=768MB -c work_mem=64MB -c maintenance_work_mem=512MB
+             -c max_wal_size=8GB -c fsync=off -c synchronous_commit=off -c full_page_writes=off
+             -c max_parallel_workers_per_gather=4
+  shm_size: 1gb
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U postgres"]
+    interval: 5s
+    timeout: 5s
+    retries: 30
+  restart: unless-stopped
+
+services:
+  pg-core:           # accounts, app_analytics
+    <<: *pg
+    container_name: dbbench-pg-core
+    ports: ["15431:5432"]
+    volumes: ["pg-core:/var/lib/postgresql/data"]
+  pg-mobility:       # trips, releases
+    <<: *pg
+    container_name: dbbench-pg-mobility
+    ports: ["15432:5432"]
+    volumes: ["pg-mobility:/var/lib/postgresql/data"]
+  pg-ops:            # onboarding, support
+    <<: *pg
+    container_name: dbbench-pg-ops
+    ports: ["15433:5432"]
+    volumes: ["pg-ops:/var/lib/postgresql/data"]
+  pg-commerce:       # billing, memberships
+    <<: *pg
+    container_name: dbbench-pg-commerce
+    ports: ["15434:5432"]
+    volumes: ["pg-commerce:/var/lib/postgresql/data"]
+  pg-analytics:      # warehouse (loaded by ETL from the others)
+    <<: *pg
+    container_name: dbbench-pg-analytics
+    ports: ["15435:5432"]
+    volumes: ["pg-analytics:/var/lib/postgresql/data"]
+  pg-domains-a:      # shop, logistics, bank
+    <<: *pg
+    container_name: dbbench-pg-domains-a
+    ports: ["15436:5432"]
+    volumes: ["pg-domains-a:/var/lib/postgresql/data"]
+  pg-domains-b:      # people, clinic, social
+    <<: *pg
+    container_name: dbbench-pg-domains-b
+    ports: ["15437:5432"]
+    volumes: ["pg-domains-b:/var/lib/postgresql/data"]
+
+volumes:
+  pg-core:
+  pg-mobility:
+  pg-ops:
+  pg-commerce:
+  pg-analytics:
+  pg-domains-a:
+  pg-domains-b:

@@ -1,0 +1,141 @@
+[
+  {
+    "id": "HRM01",
+    "category": "single-table",
+    "difficulty": "easy",
+    "question": "How many employees who were hired during calendar year 2025 (hire date from 2025-01-01 to 2025-12-31 inclusive) had already left the company by 2026-06-30?",
+    "notes": "Single table; terminated = has a termination date. Decoy: legacy.emp_master (stale HRIS extract).",
+    "gold": [
+      {
+        "source": "hr",
+        "sql": "SELECT COUNT(*) AS leavers FROM public.employees WHERE hire_date BETWEEN '2025-01-01' AND '2025-12-31' AND termination_date <= '2026-06-30'"
+      }
+    ]
+  },
+  {
+    "id": "HRM02",
+    "category": "single-table",
+    "difficulty": "easy",
+    "question": "What is the total number of days of approved sick leave across all time-off requests whose leave starts between 2026-01-01 and 2026-03-31 (inclusive)? Half days count as 0.5.",
+    "notes": "Must filter leave type Sick and status Approved (Pending/Rejected/Cancelled excluded).",
+    "gold": [
+      {
+        "source": "hr",
+        "sql": "SELECT SUM(days_requested) AS sick_days FROM public.time_off_requests WHERE leave_type = 'Sick' AND status = 'Approved' AND start_date BETWEEN '2026-01-01' AND '2026-03-31'"
+      }
+    ]
+  },
+  {
+    "id": "HRM03",
+    "category": "join",
+    "difficulty": "medium",
+    "question": "Which division (top-level department) had the most voluntary terminations with a termination date in calendar year 2025, and how many were there?",
+    "notes": "Employees sit in level-3 teams; the division must be found by walking team -> group -> division.",
+    "gold": [
+      {
+        "source": "hr",
+        "sql": "SELECT dv.dept_name AS division, COUNT(*) AS voluntary_leavers FROM public.employees e JOIN public.departments d ON d.dept_id = e.dept_id LEFT JOIN public.departments g ON g.dept_id = d.parent_dept_id LEFT JOIN public.departments gg ON gg.dept_id = g.parent_dept_id JOIN public.departments dv ON dv.dept_id = COALESCE(gg.dept_id, g.dept_id, d.dept_id) WHERE e.termination_type = 'Voluntary' AND e.termination_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY dv.dept_name ORDER BY COUNT(*) DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "HRM04",
+    "category": "join",
+    "difficulty": "hard",
+    "question": "What was the total gross pay including bonuses, converted to US dollars with the HR exchange-rate table, of all payslips with a pay date in March 2026 for employees of the Finance division (including all of its groups and teams)? Voided payslips do not count.",
+    "notes": "Mixed currencies (USD/GBP/EUR/INR/CAD/MXN) must be converted; voided slips were reissued (counting them double-counts); division subtree.",
+    "tolerance": 0.0001,
+    "gold": [
+      {
+        "source": "hr",
+        "sql": "SELECT CAST(SUM(s.amt / f.units_per_usd) AS numeric(14,2)) AS gross_usd FROM (SELECT p.currency_code, SUM(p.gross_pay + p.bonus_pay) AS amt FROM public.payslips p JOIN public.employees e ON e.employee_id = p.employee_id WHERE p.slip_status = 'Paid' AND p.pay_date BETWEEN '2026-03-01' AND '2026-03-31' AND e.dept_id IN (SELECT d.dept_id FROM public.departments d LEFT JOIN public.departments g ON g.dept_id = d.parent_dept_id WHERE d.dept_id = 4 OR d.parent_dept_id = 4 OR g.parent_dept_id = 4) GROUP BY p.currency_code) s JOIN public.fx_rates f ON f.currency_code = s.currency_code"
+      }
+    ]
+  },
+  {
+    "id": "HRM05",
+    "category": "trap",
+    "difficulty": "medium",
+    "question": "How many people currently work in the Data & AI group, including all of its teams? Count everyone who has not been terminated (active or on leave).",
+    "notes": "Decoy: dbo.headcount_snapshot is a stale 2025-03-31 cache. Group itself + its five teams.",
+    "gold": [
+      {
+        "source": "hr",
+        "sql": "SELECT COUNT(*) AS headcount FROM public.employees e JOIN public.departments d ON d.dept_id = e.dept_id LEFT JOIN public.departments g ON g.dept_id = d.parent_dept_id WHERE (d.dept_name = 'Data & AI' OR g.dept_name = 'Data & AI') AND e.termination_date IS NULL"
+      }
+    ]
+  },
+  {
+    "id": "HRM06",
+    "category": "trap",
+    "difficulty": "medium",
+    "question": "What annual base salary was employee E001248 being paid on 2025-12-15, and in which currency?",
+    "notes": "Effective-dated history: the current row (2026 raise) and the legacy USD extract (legacy.emp_master) are both wrong.",
+    "gold": [
+      {
+        "source": "hr",
+        "sql": "SELECT c.base_salary, c.currency_code FROM public.compensation_history c JOIN public.employees e ON e.employee_id = c.employee_id WHERE e.emp_no = 'E001248' AND c.effective_from <= '2025-12-15' AND (c.effective_to IS NULL OR c.effective_to >= '2025-12-15')"
+      }
+    ]
+  },
+  {
+    "id": "HRM07",
+    "category": "complex-sql",
+    "difficulty": "hard",
+    "question": "How many non-terminated employees report to employee E000009, directly or indirectly (anywhere below them in the reporting line), not counting E000009 themself?",
+    "notes": "Recursive manager hierarchy (4 levels below a group head).",
+    "gold": [
+      {
+        "source": "hr",
+        "sql": "WITH RECURSIVE org AS (SELECT employee_id FROM public.employees WHERE emp_no = 'E000009' UNION ALL SELECT e.employee_id FROM public.employees e JOIN org o ON e.manager_id = o.employee_id) SELECT COUNT(*) AS org_size FROM org o JOIN public.employees e ON e.employee_id = o.employee_id WHERE e.emp_no <> 'E000009' AND e.termination_date IS NULL"
+      }
+    ]
+  },
+  {
+    "id": "HRM08",
+    "category": "semi-structured",
+    "difficulty": "medium",
+    "question": "In the 2025-H2 performance review cycle, how many reviews nominated the employee for promotion even though the final calibrated rating was 3 or lower?",
+    "notes": "Promotion nomination lives in the review_details JSON; final rating = calibrated_rating, not manager_rating.",
+    "gold": [
+      {
+        "source": "hr",
+        "sql": "SELECT COUNT(*) AS reviews FROM public.performance_reviews r JOIN public.review_cycles c ON c.cycle_id = r.cycle_id WHERE c.cycle_name = '2025-H2' AND r.calibrated_rating <= 3 AND (r.review_details->>'promotion_nominated') = 'true'"
+      }
+    ]
+  },
+  {
+    "id": "HRM09",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "Consider the non-terminated employees of the Security group (including its teams) who have a marketplace rider account. Which home city is most common among those rider accounts, and how many of the accounts have it?",
+    "notes": "People.employees.user_ref -> Accounts.users.user_ref -> cities.",
+    "gold": [
+      {
+        "source": "hr",
+        "sql": "SELECT string_agg('''' || e.user_ref || '''', ',') AS refs FROM public.employees e JOIN public.departments d ON d.dept_id = e.dept_id LEFT JOIN public.departments g ON g.dept_id = d.parent_dept_id WHERE (d.dept_name = 'Security' OR g.dept_name = 'Security') AND e.termination_date IS NULL AND e.user_ref IS NOT NULL"
+      },
+      {
+        "source": "accounts",
+        "sql": "SELECT c.city_name, COUNT(*) AS accounts FROM public.users u JOIN public.cities c ON c.city_id = u.home_city_id WHERE u.user_ref IN ({{prev_raw}}) GROUP BY c.city_name ORDER BY COUNT(*) DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "HRM10",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "How many distinct employees, current or former (include terminated employees), whose department of record is in the Escalations group (including its teams) had at least one emergency department visit in our clinic network during calendar year 2025?",
+    "notes": "People emp_no -> Clinic patients.employer_emp_no; ED = enc_class 'EMER'.",
+    "gold": [
+      {
+        "source": "hr",
+        "sql": "SELECT string_agg('''' || e.emp_no || '''', ',') AS emps FROM public.employees e JOIN public.departments d ON d.dept_id = e.dept_id LEFT JOIN public.departments g ON g.dept_id = d.parent_dept_id WHERE d.dept_name = 'Escalations' OR g.dept_name = 'Escalations'"
+      },
+      {
+        "source": "healthcare",
+        "sql": "SELECT COUNT(DISTINCT p.employer_emp_no) AS employees FROM public.encounters e JOIN public.patients p ON p.patient_id = e.patient_id WHERE e.enc_class = 'EMER' AND e.admit_at >= '2025-01-01' AND e.admit_at < '2026-01-01' AND p.employer_emp_no IN ({{prev_raw}})"
+      }
+    ]
+  }
+]

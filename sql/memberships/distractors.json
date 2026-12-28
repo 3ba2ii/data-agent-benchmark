@@ -1,0 +1,93 @@
+[
+ {
+  "schema": "mem",
+  "name": "claims_staging",
+  "rows": 6000,
+  "columns": [
+   "row_id:id",
+   "membership_id:int",
+   "opened_on:date",
+   "claim_type:varchar(20)",
+   "raw_status:varchar(20)"
+  ]
+ },
+ {
+  "schema": "mem",
+  "name": "claim_notes",
+  "rows": 40000,
+  "columns": [
+   "note_id:id",
+   "claim_id:int",
+   "note:varchar(200)",
+   "author:varchar(40)",
+   "created_at:datetime2"
+  ]
+ },
+ {
+  "schema": "mem",
+  "name": "review_hubs",
+  "rows": 12,
+  "columns": [
+   "hub_id:id",
+   "hub_name:varchar(20)",
+   "country_code:varchar(2)",
+   "capacity_per_day:int"
+  ]
+ },
+ {
+  "schema": "mem",
+  "name": "compensation_catalog_v1",
+  "rows": 300,
+  "columns": [
+   "item_code:varchar(10)",
+   "description:varchar(80)",
+   "amount_usd:decimal"
+  ]
+ },
+ {
+  "schema": "mem",
+  "name": "plan_pricing",
+  "rows": 96,
+  "columns": [
+   "plan_code:varchar(12)",
+   "currency:varchar(3)",
+   "price:decimal",
+   "valid_from:date"
+  ]
+ },
+ {
+  "schema": "mem",
+  "name": "renewal_reminders",
+  "rows": 30000,
+  "columns": [
+   "reminder_id:id",
+   "membership_id:int",
+   "sent_at:datetime2",
+   "opened:bit"
+  ]
+ },
+ {
+  "schema": "mem",
+  "name": "fraud_flags",
+  "rows": 900,
+  "columns": [
+   "flag_id:id",
+   "claim_id:int",
+   "reason:varchar(60)",
+   "flagged_at:datetime2"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "etl_load_log",
+  "rows": 1500,
+  "columns": [
+   "load_id:id",
+   "table_name:varchar(60)",
+   "rows_loaded:int",
+   "started_at:datetime2",
+   "finished_at:datetime2",
+   "status:varchar(12)"
+  ]
+ }
+]

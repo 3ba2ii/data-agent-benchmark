@@ -1,0 +1,118 @@
+[
+ {
+  "schema": "kyc",
+  "name": "vendors",
+  "rows": 300,
+  "columns": [
+   "vendor_id:id",
+   "vendor_name:varchar(80)",
+   "country_code:varchar(2)",
+   "is_preferred:bit"
+  ]
+ },
+ {
+  "schema": "kyc",
+  "name": "vendor_calls",
+  "rows": 5000,
+  "columns": [
+   "call_id:id",
+   "vendor_id:int",
+   "request_ref:varchar(30)",
+   "response:varchar(120)",
+   "cost_usd:decimal"
+  ]
+ },
+ {
+  "schema": "kyc",
+  "name": "rule_sets",
+  "rows": 30000,
+  "columns": [
+   "rule_id:id",
+   "city_id:small",
+   "rule_code:int",
+   "weight:small"
+  ]
+ },
+ {
+  "schema": "kyc",
+  "name": "reviewer_shifts",
+  "rows": 9000,
+  "columns": [
+   "shift_id:id",
+   "queue_id:small",
+   "shift_date:date",
+   "shift_code:varchar(4)",
+   "headcount:small"
+  ]
+ },
+ {
+  "schema": "kyc",
+  "name": "model_calibration",
+  "rows": 6000,
+  "columns": [
+   "calibration_id:id",
+   "check_type:varchar(20)",
+   "queue_id:small",
+   "calibrated_at:datetime2",
+   "passed:bit"
+  ]
+ },
+ {
+  "schema": "kyc",
+  "name": "appeals",
+  "rows": 20000,
+  "columns": [
+   "appeal_id:id",
+   "verification_id:int",
+   "opened_at:datetime2",
+   "reason:varchar(60)",
+   "closed_at:datetime2"
+  ]
+ },
+ {
+  "schema": "kyc",
+  "name": "approval_daily_cache",
+  "rows": 3000,
+  "columns": [
+   "center_id:small",
+   "day:date",
+   "submitted:int",
+   "approved:int"
+  ]
+ },
+ {
+  "schema": "kyc",
+  "name": "reviewers",
+  "rows": 4000,
+  "columns": [
+   "reviewer_id:id",
+   "reviewer_name:varchar(80)",
+   "queue_id:small",
+   "hired_at:datetime2"
+  ]
+ },
+ {
+  "schema": "kyc",
+  "name": "watchlists",
+  "rows": 1500,
+  "columns": [
+   "entry_id:id",
+   "queue_id:small",
+   "list_type:varchar(40)",
+   "added_at:datetime2"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "etl_load_log",
+  "rows": 2000,
+  "columns": [
+   "load_id:id",
+   "table_name:varchar(60)",
+   "rows_loaded:int",
+   "started_at:datetime2",
+   "finished_at:datetime2",
+   "status:varchar(12)"
+  ]
+ }
+]

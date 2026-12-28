@@ -1,0 +1,127 @@
+[
+ {
+  "schema": "ops",
+  "name": "trp_cmt",
+  "rows": 30000,
+  "columns": [
+   "cmt_id:id",
+   "zn_id:int",
+   "cmt_txt:varchar(200)",
+   "cmt_by:varchar(40)",
+   "cmt_utc:datetime2"
+  ]
+ },
+ {
+  "schema": "ops",
+  "name": "zn_lnk",
+  "rows": 12000,
+  "columns": [
+   "lnk_id:id",
+   "zn_id:int",
+   "poly_id:int",
+   "lnk_typ:varchar(12)",
+   "lnk_utc:datetime2"
+  ]
+ },
+ {
+  "schema": "ops",
+  "name": "dsp_cfg",
+  "rows": 200,
+  "columns": [
+   "cfg_key:varchar(60)",
+   "cfg_val:varchar(120)",
+   "upd_utc:datetime2"
+  ]
+ },
+ {
+  "schema": "ops",
+  "name": "gps_trc",
+  "rows": 50000,
+  "columns": [
+   "trc_id:id",
+   "trp_id:int",
+   "trc_path:varchar(200)",
+   "pts:int",
+   "upl_utc:datetime2"
+  ]
+ },
+ {
+  "schema": "ops",
+  "name": "zn_hist",
+  "rows": 40000,
+  "columns": [
+   "hist_id:id",
+   "zn_id:int",
+   "old_st:varchar(16)",
+   "new_st:varchar(16)",
+   "chg_by:varchar(40)",
+   "chg_utc:datetime2"
+  ]
+ },
+ {
+  "schema": "ops",
+  "name": "drv_blk",
+  "rows": 150,
+  "columns": [
+   "drv_id:int",
+   "blk_rsn:varchar(80)",
+   "blk_utc:datetime2",
+   "is_actv:bit"
+  ]
+ },
+ {
+  "schema": "ops",
+  "name": "trp_daily_agg",
+  "rows": 4000,
+  "columns": [
+   "dt:date",
+   "st_cd:small",
+   "cnt:int"
+  ]
+ },
+ {
+  "schema": "ops",
+  "name": "map_srv",
+  "rows": 30,
+  "columns": [
+   "srv_id:id",
+   "srv_url:varchar(200)",
+   "is_actv:bit"
+  ]
+ },
+ {
+  "schema": "stg",
+  "name": "drv_import",
+  "rows": 5000,
+  "columns": [
+   "row_id:id",
+   "drv_nm:varchar(60)",
+   "plt_no:varchar(20)",
+   "ld_utc:datetime2"
+  ]
+ },
+ {
+  "schema": "stg",
+  "name": "zn_import",
+  "rows": 8000,
+  "columns": [
+   "row_id:id",
+   "zn_nm:varchar(120)",
+   "st_cd:small",
+   "ld_utc:datetime2"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "etl_load_log",
+  "rows": 3000,
+  "columns": [
+   "load_id:id",
+   "table_name:varchar(60)",
+   "rows_loaded:int",
+   "started_at:datetime2",
+   "finished_at:datetime2",
+   "status:varchar(12)"
+  ]
+ }
+]

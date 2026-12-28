@@ -1,0 +1,111 @@
+[
+  {
+    "schema": "public",
+    "name": "driver_assignments",
+    "columns": [
+      "assignment_id:id",
+      "hub_id:small",
+      "driver_code:varchar(12)",
+      "shift_date:date",
+      "route_count:small"
+    ],
+    "rows": 40000
+  },
+  {
+    "schema": "public",
+    "name": "vehicle_fleet",
+    "columns": [
+      "vehicle_id:id",
+      "hub_id:small",
+      "plate_no:varchar(12)",
+      "capacity_kg:int",
+      "in_service:bit"
+    ],
+    "rows": 1800
+  },
+  {
+    "schema": "public",
+    "name": "address_validation_log",
+    "columns": [
+      "validation_id:id",
+      "shipment_ref:int",
+      "result_code:varchar(16)",
+      "validated_at:datetime2"
+    ],
+    "rows": 50000
+  },
+  {
+    "schema": "public",
+    "name": "customs_declarations",
+    "columns": [
+      "declaration_id:id",
+      "shipment_ref:int",
+      "hs_code:varchar(12)",
+      "declared_value:decimal",
+      "filed_at:datetime2"
+    ],
+    "rows": 12000
+  },
+  {
+    "schema": "public",
+    "name": "pickup_requests",
+    "columns": [
+      "request_id:id",
+      "hub_id:small",
+      "requested_for:date",
+      "parcels:small",
+      "status:varchar(12)"
+    ],
+    "rows": 30000
+  },
+  {
+    "schema": "public",
+    "name": "scanner_devices",
+    "columns": [
+      "device_id:id",
+      "hub_id:small",
+      "firmware:varchar(16)",
+      "last_sync_at:datetime2"
+    ],
+    "rows": 900
+  },
+  {
+    "schema": "public",
+    "name": "etl_load_log",
+    "columns": [
+      "load_id:id",
+      "table_name:varchar(60)",
+      "rows_loaded:int",
+      "started_at:datetime2",
+      "finished_at:datetime2",
+      "status:varchar(12)"
+    ],
+    "rows": 2200
+  },
+  {
+    "schema": "public",
+    "name": "report_cache_carrier_kpis",
+    "columns": [
+      "carrier_id:small",
+      "kpi_month:date",
+      "on_time_pct:decimal",
+      "shipments:int",
+      "computed_at:datetime2"
+    ],
+    "rows": 96
+  },
+  {
+    "schema": "legacy",
+    "name": "shipments_2024",
+    "columns": [
+      "shp_no:id",
+      "trk:varchar(16)",
+      "carr:small",
+      "orig:small",
+      "dest:small",
+      "shp_dt:date",
+      "dlv_dt:date"
+    ],
+    "rows": 35000
+  }
+]

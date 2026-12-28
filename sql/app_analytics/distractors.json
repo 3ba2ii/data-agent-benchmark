@@ -1,0 +1,115 @@
+[
+ {
+  "schema": "evt",
+  "name": "daily_app_usage_bak",
+  "rows": 25000,
+  "columns": [
+   "user_ref:userref",
+   "usage_date:date",
+   "foreground_minutes:int",
+   "client_reported_trips:small"
+  ]
+ },
+ {
+  "schema": "evt",
+  "name": "push_notifications",
+  "rows": 60000,
+  "columns": [
+   "push_id:id",
+   "user_ref:userref",
+   "sent_at:datetime2",
+   "campaign:varchar(30)",
+   "opened:bit"
+  ]
+ },
+ {
+  "schema": "evt",
+  "name": "client_crash_reports",
+  "rows": 40000,
+  "columns": [
+   "report_id:id",
+   "user_ref:userref",
+   "reported_at:datetime2",
+   "screen:varchar(40)",
+   "os_version:varchar(20)"
+  ]
+ },
+ {
+  "schema": "evt",
+  "name": "screen_views",
+  "rows": 80000,
+  "columns": [
+   "view_id:id",
+   "user_ref:userref",
+   "screen:varchar(40)",
+   "viewed_at:datetime2",
+   "duration_sec:int"
+  ]
+ },
+ {
+  "schema": "evt",
+  "name": "feature_flag_catalog",
+  "rows": 120,
+  "columns": [
+   "flag_id:id",
+   "flag_name:varchar(60)",
+   "owner_team:varchar(30)",
+   "rollout_pct:int"
+  ]
+ },
+ {
+  "schema": "evt",
+  "name": "sdk_versions",
+  "rows": 40,
+  "columns": [
+   "version_id:id",
+   "version:varchar(20)",
+   "released_at:datetime2",
+   "is_current:bit"
+  ]
+ },
+ {
+  "schema": "evt",
+  "name": "ingest_watermarks",
+  "rows": 300,
+  "columns": [
+   "stream_name:varchar(60)",
+   "partition_no:int",
+   "watermark_at:datetime2"
+  ]
+ },
+ {
+  "schema": "evt",
+  "name": "weekly_rollup_cache",
+  "rows": 1500,
+  "columns": [
+   "week_start:date",
+   "city_code:varchar(20)",
+   "avg_minutes:decimal",
+   "total_trips:int"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "etl_load_log",
+  "rows": 2500,
+  "columns": [
+   "load_id:id",
+   "table_name:varchar(60)",
+   "rows_loaded:int",
+   "started_at:datetime2",
+   "finished_at:datetime2",
+   "status:varchar(12)"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "schema_version",
+  "rows": 25,
+  "columns": [
+   "version_id:id",
+   "applied_at:datetime2",
+   "script_name:varchar(80)"
+  ]
+ }
+]

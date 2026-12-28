@@ -1,0 +1,77 @@
+[
+ {
+  "schema": "mart",
+  "name": "agg_monthly_revenue",
+  "rows": 400,
+  "columns": [
+   "month_start:date",
+   "segment:varchar(16)",
+   "revenue_usd:decimal",
+   "refreshed_at:datetime2"
+  ]
+ },
+ {
+  "schema": "mart",
+  "name": "agg_trips_by_city",
+  "rows": 600,
+  "columns": [
+   "month_start:date",
+   "city_name:varchar(80)",
+   "trips:int"
+  ]
+ },
+ {
+  "schema": "mart",
+  "name": "kpi_dashboard_cache",
+  "rows": 200,
+  "columns": [
+   "kpi_name:varchar(60)",
+   "kpi_value:decimal",
+   "as_of:date"
+  ]
+ },
+ {
+  "schema": "dw",
+  "name": "dim_geography",
+  "rows": 60,
+  "columns": [
+   "geo_sk:id",
+   "country_code:varchar(2)",
+   "country_name:varchar(60)",
+   "region:varchar(8)"
+  ]
+ },
+ {
+  "schema": "dw",
+  "name": "dim_channel",
+  "rows": 6,
+  "columns": [
+   "channel_sk:id",
+   "channel_name:varchar(20)"
+  ]
+ },
+ {
+  "schema": "dw",
+  "name": "fact_support_case_snapshot",
+  "rows": 30000,
+  "columns": [
+   "snapshot_id:id",
+   "date_key:int",
+   "biz_sk:int",
+   "open_cases:int"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "etl_load_log",
+  "rows": 3000,
+  "columns": [
+   "load_id:id",
+   "table_name:varchar(60)",
+   "rows_loaded:int",
+   "started_at:datetime2",
+   "finished_at:datetime2",
+   "status:varchar(12)"
+  ]
+ }
+]

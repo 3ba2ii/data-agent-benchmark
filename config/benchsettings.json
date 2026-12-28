@@ -1,0 +1,151 @@
+{
+  "Llm": {
+    "Endpoint": "https://aif-sfmas-staging.cognitiveservices.azure.com/",
+    "ChatDeployment": "gpt-5.4",
+    "EmbeddingDeployment": "text-embedding-3-small",
+    "ApiVersion": "2025-04-01-preview",
+    "TenantId": null,
+    "MaxIterations": 25,
+    "NetworkTimeoutSeconds": 180
+  },
+  "Pricing": {
+    "Comment": "USD per 1M tokens. Fill these in to get a cost column; leave null to report tokens only.",
+    "InputPerMillion": null,
+    "CachedInputPerMillion": null,
+    "OutputPerMillion": null
+  },
+  "Agent": {
+    "MaxRowsReturned": 50,
+    "MaxResultChars": 8000,
+    "QueryTimeoutSeconds": 60
+  },
+  "Servers": [
+    {
+      "Id": "pg-core",
+      "Host": "localhost",
+      "Port": 15431
+    },
+    {
+      "Id": "pg-mobility",
+      "Host": "localhost",
+      "Port": 15432
+    },
+    {
+      "Id": "pg-ops",
+      "Host": "localhost",
+      "Port": 15433
+    },
+    {
+      "Id": "pg-commerce",
+      "Host": "localhost",
+      "Port": 15434
+    },
+    {
+      "Id": "pg-analytics",
+      "Host": "localhost",
+      "Port": 15435
+    },
+    {
+      "Id": "pg-domains-a",
+      "Host": "localhost",
+      "Port": 15436
+    },
+    {
+      "Id": "pg-domains-b",
+      "Host": "localhost",
+      "Port": 15437
+    }
+  ],
+  "DataSources": [
+    {
+      "Id": "accounts",
+      "Server": "pg-core",
+      "Database": "accounts",
+      "Description": "Marketplace user accounts: riders/eaters (users), their home cities and regions, and the corporate business accounts users belong to."
+    },
+    {
+      "Id": "app-analytics",
+      "Server": "pg-core",
+      "Database": "app_analytics",
+      "Description": "Client-side app analytics: daily per-user app usage summaries and API latency samples reported by the mobile apps."
+    },
+    {
+      "Id": "trips",
+      "Server": "pg-mobility",
+      "Database": "trips",
+      "Description": "Ride-hailing trip records: trips with status codes, drivers, and pickup zones."
+    },
+    {
+      "Id": "releases",
+      "Server": "pg-mobility",
+      "Database": "releases",
+      "Description": "Rider/Driver/Eats app releases, staged rollout waves, and app update attempts on user phones."
+    },
+    {
+      "Id": "onboarding",
+      "Server": "pg-ops",
+      "Database": "onboarding",
+      "Description": "User identity verification (KYC): verification centers, review queues and batches, verifications, and document checks."
+    },
+    {
+      "Id": "support",
+      "Server": "pg-ops",
+      "Database": "support",
+      "Description": "Customer support: tickets, ticket activity, support agents, and refunds."
+    },
+    {
+      "Id": "billing",
+      "Server": "pg-commerce",
+      "Database": "billing",
+      "Description": "B2B sales to corporate customers: customer accounts (CRM), catalog of ride vouchers, add-ons and memberships with price lists, sales orders and order lines, account managers, voucher fulfillments, and FX rates."
+    },
+    {
+      "Id": "memberships",
+      "Server": "pg-commerce",
+      "Database": "memberships",
+      "Description": "Membership plans and their perks, user memberships, membership protection claims, and claim reviews."
+    },
+    {
+      "Id": "analytics",
+      "Server": "pg-analytics",
+      "Database": "warehouse",
+      "Description": "Enterprise analytics warehouse (star schema: date, city, user, business-account and trip-status dimensions; trip and B2B sales facts). Loaded by a nightly ETL from the operational systems and may lag behind them."
+    },
+    {
+      "Id": "ecommerce",
+      "Server": "pg-domains-a",
+      "Database": "shop",
+      "Description": "Online retail store: customers, product catalog and categories, orders and order items, warehouse inventory, and returns."
+    },
+    {
+      "Id": "logistics",
+      "Server": "pg-domains-a",
+      "Database": "logistics",
+      "Description": "Parcel logistics: hubs, carriers, routes, shipments (including online-store orders), and shipment tracking events."
+    },
+    {
+      "Id": "banking",
+      "Server": "pg-domains-a",
+      "Database": "bank",
+      "Description": "Retail bank: customers, deposit accounts and transaction history, cards and card authorizations, fraud alerts, and loans with repayments."
+    },
+    {
+      "Id": "hr",
+      "Server": "pg-domains-b",
+      "Database": "people",
+      "Description": "Human resources: employees and reporting lines, departments, compensation history, payroll payslips, time off, performance reviews, and recruiting."
+    },
+    {
+      "Id": "healthcare",
+      "Server": "pg-domains-b",
+      "Database": "clinic",
+      "Description": "Healthcare provider network: patients, providers and facilities, encounters, diagnoses, prescriptions, and insurance claims."
+    },
+    {
+      "Id": "social",
+      "Server": "pg-domains-b",
+      "Database": "social",
+      "Description": "Social network: profiles, follow graph, posts and replies, reactions, direct messages, and moderation reports."
+    }
+  ]
+}

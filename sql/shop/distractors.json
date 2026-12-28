@@ -1,0 +1,112 @@
+[
+  {
+    "schema": "public",
+    "columns": [
+      "session_id:id",
+      "customer_id:int",
+      "started_at:datetime2",
+      "item_count:small",
+      "converted:bit"
+    ],
+    "name": "cart_sessions",
+    "rows": 60000
+  },
+  {
+    "schema": "public",
+    "columns": [
+      "wishlist_item_id:id",
+      "customer_id:int",
+      "product_id:int",
+      "added_at:datetime2"
+    ],
+    "name": "wishlist_items",
+    "rows": 45000
+  },
+  {
+    "schema": "public",
+    "columns": [
+      "review_id:id",
+      "product_id:int",
+      "customer_id:int",
+      "rating:small",
+      "review_title:varchar(80)",
+      "created_at:datetime2"
+    ],
+    "name": "product_reviews",
+    "rows": 80000
+  },
+  {
+    "schema": "public",
+    "columns": [
+      "change_id:id",
+      "product_id:int",
+      "old_price:decimal",
+      "new_price:decimal",
+      "changed_at:datetime2",
+      "changed_by:varchar(40)"
+    ],
+    "name": "price_change_log",
+    "rows": 30000
+  },
+  {
+    "schema": "public",
+    "columns": [
+      "send_id:id",
+      "campaign_name:varchar(60)",
+      "customer_id:int",
+      "sent_at:datetime2",
+      "opened:bit"
+    ],
+    "name": "newsletter_sends",
+    "rows": 25000
+  },
+  {
+    "schema": "public",
+    "columns": [
+      "load_id:id",
+      "table_name:varchar(60)",
+      "rows_loaded:int",
+      "started_at:datetime2",
+      "finished_at:datetime2",
+      "status:varchar(12)"
+    ],
+    "name": "etl_load_log",
+    "rows": 2500
+  },
+  {
+    "schema": "public",
+    "columns": [
+      "sales_date:date",
+      "channel:varchar(12)",
+      "orders_count:int",
+      "revenue:decimal",
+      "computed_at:datetime2"
+    ],
+    "name": "report_cache_daily_sales",
+    "rows": 540
+  },
+  {
+    "schema": "public",
+    "columns": [
+      "customer_id:id",
+      "email:varchar(80)",
+      "loyalty_user_ref:userref",
+      "country_code:varchar(2)",
+      "created_at:datetime2"
+    ],
+    "name": "customers_bak_20250601",
+    "rows": 40000
+  },
+  {
+    "schema": "archive",
+    "columns": [
+      "rtn_id:id",
+      "ord_no:int",
+      "rsn:varchar(20)",
+      "amt:decimal",
+      "rtn_dt:date"
+    ],
+    "name": "returns_2024",
+    "rows": 9000
+  }
+]

@@ -1,0 +1,125 @@
+[
+ {
+  "schema": "crm",
+  "name": "contacts",
+  "rows": 40000,
+  "columns": [
+   "contact_id:id",
+   "account_id:int",
+   "full_name:varchar(80)",
+   "email:varchar(120)",
+   "is_primary:bit"
+  ]
+ },
+ {
+  "schema": "crm",
+  "name": "account_notes",
+  "rows": 15000,
+  "columns": [
+   "note_id:id",
+   "account_id:int",
+   "note:varchar(200)",
+   "created_at:datetime2"
+  ]
+ },
+ {
+  "schema": "crm",
+  "name": "account_merge_log",
+  "rows": 800,
+  "columns": [
+   "merge_id:id",
+   "survivor_account_id:int",
+   "merged_account_id:int",
+   "merged_at:datetime2"
+  ]
+ },
+ {
+  "schema": "cat",
+  "name": "product_images",
+  "rows": 600,
+  "columns": [
+   "image_id:id",
+   "product_id:small",
+   "url:varchar(200)",
+   "is_primary:bit"
+  ]
+ },
+ {
+  "schema": "cat",
+  "name": "bundles",
+  "rows": 120,
+  "columns": [
+   "bundle_id:id",
+   "bundle_name:varchar(80)",
+   "discount_pct:decimal"
+  ]
+ },
+ {
+  "schema": "sales",
+  "name": "quotes",
+  "rows": 50000,
+  "columns": [
+   "quote_id:id",
+   "account_id:int",
+   "quoted_on:date",
+   "amount:decimal",
+   "currency:varchar(3)",
+   "status:varchar(12)"
+  ]
+ },
+ {
+  "schema": "sales",
+  "name": "order_status_history",
+  "rows": 60000,
+  "columns": [
+   "history_id:id",
+   "order_id:int",
+   "old_status:varchar(10)",
+   "new_status:varchar(10)",
+   "changed_at:datetime2"
+  ]
+ },
+ {
+  "schema": "sales",
+  "name": "rep_quota",
+  "rows": 1200,
+  "columns": [
+   "rep_id:small",
+   "quarter_start:date",
+   "quota_usd:decimal"
+  ]
+ },
+ {
+  "schema": "fx",
+  "name": "monthly_avg_rates",
+  "rows": 54,
+  "columns": [
+   "month_start:date",
+   "currency:varchar(3)",
+   "usd_per_unit:decimal"
+  ]
+ },
+ {
+  "schema": "rpt",
+  "name": "revenue_snapshot_2025q4",
+  "rows": 300,
+  "columns": [
+   "account_id:int",
+   "revenue:decimal",
+   "snapshot_at:datetime2"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "etl_load_log",
+  "rows": 2000,
+  "columns": [
+   "load_id:id",
+   "table_name:varchar(60)",
+   "rows_loaded:int",
+   "started_at:datetime2",
+   "finished_at:datetime2",
+   "status:varchar(12)"
+  ]
+ }
+]

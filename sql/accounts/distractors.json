@@ -1,0 +1,142 @@
+[
+ {
+  "schema": "public",
+  "name": "user_tags",
+  "rows": 40000,
+  "columns": [
+   "user_id:int",
+   "tag_name:varchar(40)",
+   "tagged_at:datetime2"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "user_notes",
+  "rows": 15000,
+  "columns": [
+   "note_id:id",
+   "user_id:int",
+   "note:varchar(200)",
+   "created_by:varchar(40)",
+   "created_at:datetime2"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "biz_contacts",
+  "rows": 25000,
+  "columns": [
+   "contact_id:id",
+   "biz_id:int",
+   "contact_name:varchar(80)",
+   "email:varchar(120)",
+   "role:varchar(30)"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "user_groups",
+  "rows": 3000,
+  "columns": [
+   "group_id:id",
+   "biz_id:int",
+   "group_name:varchar(80)",
+   "created_at:datetime2"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "user_group_members",
+  "rows": 60000,
+  "columns": [
+   "group_id:int",
+   "user_id:int",
+   "added_at:datetime2"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "invite_tokens",
+  "rows": 8000,
+  "columns": [
+   "token_id:id",
+   "biz_id:int",
+   "token_hash:varchar(64)",
+   "expires_at:datetime2",
+   "is_used:bit"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "audit_changes",
+  "rows": 50000,
+  "columns": [
+   "audit_id:id",
+   "entity:varchar(30)",
+   "entity_id:int",
+   "field_name:varchar(40)",
+   "old_value:varchar(100)",
+   "new_value:varchar(100)",
+   "changed_at:datetime2",
+   "changed_by:varchar(40)"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "etl_load_log",
+  "rows": 2000,
+  "columns": [
+   "load_id:id",
+   "table_name:varchar(60)",
+   "rows_loaded:int",
+   "started_at:datetime2",
+   "finished_at:datetime2",
+   "status:varchar(12)"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "users_bak_20250301",
+  "rows": 30000,
+  "columns": [
+   "user_id:id",
+   "user_ref:userref",
+   "home_city_id:small",
+   "biz_id:int",
+   "status:varchar(16)"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "report_cache_user_counts",
+  "rows": 96,
+  "columns": [
+   "signup_platform:varchar(8)",
+   "home_city_id:small",
+   "user_count:int",
+   "computed_at:datetime2"
+  ]
+ },
+ {
+  "schema": "legacy",
+  "name": "cities_map",
+  "rows": 60,
+  "columns": [
+   "old_code:varchar(20)",
+   "city_id:small",
+   "mapped_at:datetime2"
+  ]
+ },
+ {
+  "schema": "legacy",
+  "name": "biz_import_2023",
+  "rows": 12000,
+  "columns": [
+   "import_id:id",
+   "biz_name:varchar(120)",
+   "country:varchar(40)",
+   "seats:int",
+   "imported_at:datetime2"
+  ]
+ }
+]

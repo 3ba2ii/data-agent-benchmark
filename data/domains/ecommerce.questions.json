@@ -1,0 +1,141 @@
+[
+  {
+    "id": "ECM01",
+    "category": "single-table",
+    "difficulty": "easy",
+    "question": "How many genuine customer accounts were created in our online store during calendar year 2025? Exclude internal test accounts and accounts that have been erased (deleted).",
+    "notes": "Must exclude is_test_account and soft-deleted (deleted_at) customers.",
+    "gold": [
+      {
+        "source": "ecommerce",
+        "sql": "SELECT COUNT(*) AS customers FROM customers WHERE created_at >= '2025-01-01' AND created_at < '2026-01-01' AND NOT is_test_account AND deleted_at IS NULL"
+      }
+    ]
+  },
+  {
+    "id": "ECM02",
+    "category": "single-table",
+    "difficulty": "easy",
+    "question": "How many orders were placed through the iOS app between January 1 and March 31, 2026 (inclusive), not counting cancelled orders?",
+    "notes": "Channel + status + date filter on orders.",
+    "gold": [
+      {
+        "source": "ecommerce",
+        "sql": "SELECT COUNT(*) AS orders FROM orders WHERE channel = 'iOS' AND status <> 'Cancelled' AND order_ts >= '2026-01-01' AND order_ts < '2026-04-01'"
+      }
+    ]
+  },
+  {
+    "id": "ECM03",
+    "category": "join",
+    "difficulty": "medium",
+    "question": "Which brand sold the most units in Q2 2026 (orders placed April 1 - June 30, 2026), counting all orders except cancelled ones? Give the brand name and the number of units.",
+    "notes": "order_items -> orders (status/date) -> products -> brands; units = sum of quantity, not line count.",
+    "gold": [
+      {
+        "source": "ecommerce",
+        "sql": "SELECT b.brand_name, SUM(oi.quantity) AS units FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id JOIN brands b ON b.brand_id = p.brand_id WHERE o.status <> 'Cancelled' AND o.order_ts >= '2026-04-01' AND o.order_ts < '2026-07-01' GROUP BY b.brand_name ORDER BY units DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "ECM04",
+    "category": "join",
+    "difficulty": "medium",
+    "question": "As of March 15, 2026, which warehouse had the most available stock, where available stock = units on hand minus units reserved, summed over all products? Give the warehouse code and the number of available units.",
+    "notes": "Inventory is effective-dated monthly snapshots: the stock valid on 2026-03-15 is the latest snapshot on or before that date (2026-03-01).",
+    "gold": [
+      {
+        "source": "ecommerce",
+        "sql": "SELECT w.warehouse_code, SUM(i.qty_on_hand - i.qty_reserved) AS available_units FROM inventory_snapshots i JOIN warehouses w ON w.warehouse_id = i.warehouse_id WHERE i.snapshot_date = (SELECT MAX(snapshot_date) FROM inventory_snapshots WHERE snapshot_date <= '2026-03-15') GROUP BY w.warehouse_code ORDER BY available_units DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "ECM05",
+    "category": "trap",
+    "difficulty": "medium",
+    "question": "How many units of product SKU-000008 (\"Smart Smartphones 8\") have been sold in total, across all non-cancelled orders placed up to June 30, 2026?",
+    "notes": "Decoy: product_sales_cache looks like the answer but stopped refreshing on 2025-09-30 (about half the true number).",
+    "gold": [
+      {
+        "source": "ecommerce",
+        "sql": "SELECT SUM(oi.quantity) AS units FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE p.sku = 'SKU-000008' AND o.status <> 'Cancelled' AND o.order_ts < '2026-07-01'"
+      }
+    ]
+  },
+  {
+    "id": "ECM06",
+    "category": "trap",
+    "difficulty": "medium",
+    "question": "How many orders placed in March 2025 were cancelled?",
+    "notes": "Decoy: archive.orders_migrated (stat_cd = 'C') is only a partial copy of H1-2025 orders and undercounts.",
+    "gold": [
+      {
+        "source": "ecommerce",
+        "sql": "SELECT COUNT(*) AS cancelled_orders FROM orders WHERE status = 'Cancelled' AND order_ts >= '2025-03-01' AND order_ts < '2025-04-01'"
+      }
+    ]
+  },
+  {
+    "id": "ECM07",
+    "category": "complex-sql",
+    "difficulty": "hard",
+    "question": "What was the net merchandise revenue in USD of the Electronics department (including all of its sub-categories) for orders placed January 1 - June 30, 2026? Net revenue = quantity x unit price - line discount, excluding shipping fees and cancelled orders. Order amounts are in the order's currency and must be converted to USD using the FX rate of the order's month. Round to 2 decimals.",
+    "notes": "Category hierarchy (products sit in sub-categories), mixed currency with monthly FX, discounts, cancelled orders.",
+    "tolerance": 0.0001,
+    "gold": [
+      {
+        "source": "ecommerce",
+        "sql": "WITH RECURSIVE dept AS (SELECT category_id FROM categories WHERE category_name = 'Electronics' UNION ALL SELECT c.category_id FROM categories c JOIN dept d ON c.parent_category_id = d.category_id) SELECT round(SUM((oi.quantity * oi.unit_price - oi.discount_amount) * fx.usd_per_unit), 2)::numeric(18,2) AS net_revenue_usd FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id JOIN fx_rates fx ON fx.currency_code = o.currency_code AND fx.rate_month = date_trunc('month', o.order_ts)::date WHERE p.category_id IN (SELECT category_id FROM dept) AND o.status <> 'Cancelled' AND o.order_ts >= '2026-01-01' AND o.order_ts < '2026-07-01'"
+      }
+    ]
+  },
+  {
+    "id": "ECM08",
+    "category": "semi-structured",
+    "difficulty": "hard",
+    "question": "Among products flagged as eco-certified in their product attributes, which color sold the most units in calendar year 2025 (non-cancelled orders)? Give the color and the number of units.",
+    "notes": "Color and eco_certified live in the JSON attrs column; eco_certified is absent for most products and false for some.",
+    "gold": [
+      {
+        "source": "ecommerce",
+        "sql": "SELECT p.attrs->>'color' AS color, SUM(oi.quantity) AS units FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE p.attrs->>'eco_certified' = 'true' AND o.status <> 'Cancelled' AND o.order_ts >= '2025-01-01' AND o.order_ts < '2026-01-01' GROUP BY p.attrs->>'color' ORDER BY units DESC LIMIT 1"
+      }
+    ]
+  },
+  {
+    "id": "ECM09",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "Find the shop customer with a linked marketplace (loyalty) account who has the highest lifetime net merchandise spend in USD (net = quantity x unit price - line discount, converted at the FX rate of the order's month; non-cancelled orders only; exclude test accounts). Which corporate business account does their linked marketplace user belong to? Give the business account name.",
+    "notes": "Shop -> accounts via customers.loyalty_user_ref = users.user_ref, then users.biz_id -> business_accounts.",
+    "gold": [
+      {
+        "source": "ecommerce",
+        "sql": "SELECT c.loyalty_user_ref FROM customers c JOIN orders o ON o.customer_id = c.customer_id JOIN order_items oi ON oi.order_id = o.order_id JOIN fx_rates fx ON fx.currency_code = o.currency_code AND fx.rate_month = date_trunc('month', o.order_ts)::date WHERE c.loyalty_user_ref IS NOT NULL AND NOT c.is_test_account AND o.status <> 'Cancelled' GROUP BY c.loyalty_user_ref ORDER BY SUM((oi.quantity * oi.unit_price - oi.discount_amount) * fx.usd_per_unit) DESC LIMIT 1"
+      },
+      {
+        "source": "accounts",
+        "sql": "SELECT b.biz_name FROM users u JOIN business_accounts b ON b.biz_id = u.biz_id WHERE u.user_ref = '{{prev}}'"
+      }
+    ]
+  },
+  {
+    "id": "ECM10",
+    "category": "cross-db",
+    "difficulty": "hard",
+    "question": "Consider Platinum-tier loyalty members who placed at least one non-cancelled order during 2026 using a VIP coupon (any coupon code starting with VIP). Based on their linked marketplace accounts, which marketplace home city is the most common among them, and how many of them live there?",
+    "notes": "Shop (tier, coupon codes via coupons table) -> list of loyalty_user_refs -> accounts users.home_city_id -> cities.",
+    "gold": [
+      {
+        "source": "ecommerce",
+        "sql": "SELECT string_agg(DISTINCT '''' || c.loyalty_user_ref || '''', ',') AS refs FROM customers c JOIN orders o ON o.customer_id = c.customer_id JOIN coupons cp ON cp.coupon_id = o.coupon_id WHERE c.loyalty_tier = 'Platinum' AND cp.coupon_code LIKE 'VIP%' AND o.status <> 'Cancelled' AND o.order_ts >= '2026-01-01' AND o.order_ts < '2027-01-01'"
+      },
+      {
+        "source": "accounts",
+        "sql": "SELECT ci.city_name, COUNT(*) AS members FROM users u JOIN cities ci ON ci.city_id = u.home_city_id WHERE u.user_ref IN ({{prev_raw}}) GROUP BY ci.city_name ORDER BY members DESC LIMIT 1"
+      }
+    ]
+  }
+]

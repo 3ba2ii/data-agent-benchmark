@@ -1,0 +1,119 @@
+[
+ {
+  "schema": "app",
+  "name": "release_notes",
+  "rows": 600,
+  "columns": [
+   "note_id:id",
+   "release_id:int",
+   "title:varchar(120)",
+   "body:varchar(400)",
+   "published_at:datetime2"
+  ]
+ },
+ {
+  "schema": "app",
+  "name": "signing_requests",
+  "rows": 2000,
+  "columns": [
+   "request_id:id",
+   "release_id:int",
+   "requested_by:varchar(40)",
+   "status:varchar(12)",
+   "requested_at:datetime2"
+  ]
+ },
+ {
+  "schema": "app",
+  "name": "beta_groups",
+  "rows": 80,
+  "columns": [
+   "group_id:id",
+   "group_name:varchar(60)",
+   "ring:varchar(12)",
+   "created_at:datetime2"
+  ]
+ },
+ {
+  "schema": "app",
+  "name": "beta_group_members",
+  "rows": 50000,
+  "columns": [
+   "group_id:int",
+   "user_ref:userref",
+   "joined_at:datetime2"
+  ]
+ },
+ {
+  "schema": "app",
+  "name": "build_artifacts",
+  "rows": 3000,
+  "columns": [
+   "artifact_id:id",
+   "release_id:int",
+   "file_name:varchar(120)",
+   "size_bytes:int",
+   "sha256:varchar(64)"
+  ]
+ },
+ {
+  "schema": "app",
+  "name": "release_approvals",
+  "rows": 1800,
+  "columns": [
+   "approval_id:id",
+   "release_id:int",
+   "approver:varchar(40)",
+   "decision:varchar(12)",
+   "decided_at:datetime2"
+  ]
+ },
+ {
+  "schema": "app",
+  "name": "update_attempts_archive_2024",
+  "rows": 40000,
+  "columns": [
+   "attempt_id:id",
+   "release_id:int",
+   "user_ref:userref",
+   "attempted_at:datetime2",
+   "outcome:varchar(16)"
+  ]
+ },
+ {
+  "schema": "app",
+  "name": "compat_matrix",
+  "rows": 1200,
+  "columns": [
+   "platform:varchar(30)",
+   "min_os:varchar(20)",
+   "pilot_city_id:small",
+   "is_supported:bit"
+  ]
+ },
+ {
+  "schema": "app",
+  "name": "kill_switch_history",
+  "rows": 60,
+  "columns": [
+   "event_id:id",
+   "release_id:int",
+   "action:varchar(20)",
+   "actor:varchar(40)",
+   "event_at:datetime2"
+  ]
+ },
+ {
+  "schema": "public",
+  "name": "etl_load_log",
+  "rows": 2000,
+  "columns": [
+   "load_id:id",
+   "table_name:varchar(60)",
+   "rows_loaded:int",
+   "started_at:datetime2",
+   "finished_at:datetime2",
+   "status:varchar(12)"
+  ]
+ }
+]
