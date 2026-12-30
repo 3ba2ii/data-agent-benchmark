@@ -19,7 +19,7 @@
       "hub_id:small",
       "plate_no:varchar(12)",
       "capacity_kg:int",
-      "in_service:bit"
+      "in_service:boolean"
     ],
     "rows": 1800
   },
@@ -30,7 +30,7 @@
       "validation_id:id",
       "shipment_ref:int",
       "result_code:varchar(16)",
-      "validated_at:datetime2"
+      "validated_at:timestamp"
     ],
     "rows": 50000
   },
@@ -42,7 +42,7 @@
       "shipment_ref:int",
       "hs_code:varchar(12)",
       "declared_value:decimal",
-      "filed_at:datetime2"
+      "filed_at:timestamp"
     ],
     "rows": 12000
   },
@@ -65,7 +65,7 @@
       "device_id:id",
       "hub_id:small",
       "firmware:varchar(16)",
-      "last_sync_at:datetime2"
+      "last_sync_at:timestamp"
     ],
     "rows": 900
   },
@@ -76,8 +76,8 @@
       "load_id:id",
       "table_name:varchar(60)",
       "rows_loaded:int",
-      "started_at:datetime2",
-      "finished_at:datetime2",
+      "started_at:timestamp",
+      "finished_at:timestamp",
       "status:varchar(12)"
     ],
     "rows": 2200
@@ -90,7 +90,7 @@
       "kpi_month:date",
       "on_time_pct:decimal",
       "shipments:int",
-      "computed_at:datetime2"
+      "computed_at:timestamp"
     ],
     "rows": 96
   },

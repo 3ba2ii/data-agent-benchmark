@@ -1,12 +1,12 @@
 [
- {"schema":"public","name":"etl_load_log","rows":1500,"columns":["load_id:id","table_name:varchar(60)","rows_loaded:int","started_at:datetime2","finished_at:datetime2","status:varchar(12)"]},
- {"schema":"public","name":"payroll_export_batches","rows":800,"columns":["batch_id:id","provider:varchar(30)","period_end:date","slip_count:int","total_amount:decimal","exported_at:datetime2","status:varchar(12)"]},
- {"schema":"public","name":"badge_access_log","rows":25000,"columns":["event_id:id","employee_id:int","door_code:varchar(16)","event_at:datetime2","granted:bit"]},
+ {"schema":"public","name":"etl_load_log","rows":1500,"columns":["load_id:id","table_name:varchar(60)","rows_loaded:int","started_at:timestamp","finished_at:timestamp","status:varchar(12)"]},
+ {"schema":"public","name":"payroll_export_batches","rows":800,"columns":["batch_id:id","provider:varchar(30)","period_end:date","slip_count:int","total_amount:decimal","exported_at:timestamp","status:varchar(12)"]},
+ {"schema":"public","name":"badge_access_log","rows":25000,"columns":["event_id:id","employee_id:int","door_code:varchar(16)","event_at:timestamp","granted:boolean"]},
  {"schema":"public","name":"training_completions","rows":20000,"columns":["completion_id:id","employee_id:int","course_code:varchar(20)","score:small","completed_on:date"]},
  {"schema":"public","name":"benefit_enrollments","rows":15000,"columns":["enrollment_id:id","employee_id:int","plan_code:varchar(20)","coverage_tier:varchar(16)","monthly_premium:decimal","enrolled_on:date"]},
- {"schema":"public","name":"employee_audit","rows":15000,"columns":["audit_id:id","employee_id:int","field_name:varchar(40)","old_value:varchar(100)","new_value:varchar(100)","changed_at:datetime2","changed_by:varchar(40)"]},
- {"schema":"public","name":"engagement_survey_responses","rows":20000,"columns":["response_id:id","survey_code:varchar(16)","dept_id:small","question_no:small","answer_score:small","submitted_at:datetime2"]},
- {"schema":"public","name":"report_cache_attrition","rows":180,"columns":["dept_id:small","month_start:date","leavers:int","attrition_pct:decimal","computed_at:datetime2"]},
- {"schema":"legacy","name":"hris_import_2022","rows":8000,"columns":["import_id:id","empno:varchar(8)","full_name:varchar(90)","dept_text:varchar(60)","salary_text:varchar(20)","imported_at:datetime2"]},
- {"schema":"recruit","name":"job_board_postings","rows":3000,"columns":["posting_id:id","req_id:int","board:varchar(30)","posted_at:datetime2","clicks:int"]}
+ {"schema":"public","name":"employee_audit","rows":15000,"columns":["audit_id:id","employee_id:int","field_name:varchar(40)","old_value:varchar(100)","new_value:varchar(100)","changed_at:timestamp","changed_by:varchar(40)"]},
+ {"schema":"public","name":"engagement_survey_responses","rows":20000,"columns":["response_id:id","survey_code:varchar(16)","dept_id:small","question_no:small","answer_score:small","submitted_at:timestamp"]},
+ {"schema":"public","name":"report_cache_attrition","rows":180,"columns":["dept_id:small","month_start:date","leavers:int","attrition_pct:decimal","computed_at:timestamp"]},
+ {"schema":"legacy","name":"hris_import_2022","rows":8000,"columns":["import_id:id","empno:varchar(8)","full_name:varchar(90)","dept_text:varchar(60)","salary_text:varchar(20)","imported_at:timestamp"]},
+ {"schema":"recruit","name":"job_board_postings","rows":3000,"columns":["posting_id:id","req_id:int","board:varchar(30)","posted_at:timestamp","clicks:int"]}
 ]

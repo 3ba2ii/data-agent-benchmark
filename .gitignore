@@ -1,5 +1,7 @@
 .venv/
 .env
+.env.*
+!.env.example
 .cache/
 results/
 __pycache__/
@@ -7,3 +9,6 @@ __pycache__/
 .idea/
 .vscode/
 fullrun*.log
+*.egg-info/
+build/
+dist/

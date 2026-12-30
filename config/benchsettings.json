@@ -1,6 +1,6 @@
 {
   "Llm": {
-    "Endpoint": "https://aif-sfmas-staging.cognitiveservices.azure.com/",
+    "Endpoint": "",
     "ChatDeployment": "gpt-5.4",
     "EmbeddingDeployment": "text-embedding-3-small",
     "ApiVersion": "2025-04-01-preview",

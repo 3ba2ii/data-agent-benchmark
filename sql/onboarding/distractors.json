@@ -7,7 +7,7 @@
    "vendor_id:id",
    "vendor_name:varchar(80)",
    "country_code:varchar(2)",
-   "is_preferred:bit"
+   "is_preferred:boolean"
   ]
  },
  {
@@ -53,8 +53,8 @@
    "calibration_id:id",
    "check_type:varchar(20)",
    "queue_id:small",
-   "calibrated_at:datetime2",
-   "passed:bit"
+   "calibrated_at:timestamp",
+   "passed:boolean"
   ]
  },
  {
@@ -64,9 +64,9 @@
   "columns": [
    "appeal_id:id",
    "verification_id:int",
-   "opened_at:datetime2",
+   "opened_at:timestamp",
    "reason:varchar(60)",
-   "closed_at:datetime2"
+   "closed_at:timestamp"
   ]
  },
  {
@@ -88,7 +88,7 @@
    "reviewer_id:id",
    "reviewer_name:varchar(80)",
    "queue_id:small",
-   "hired_at:datetime2"
+   "hired_at:timestamp"
   ]
  },
  {
@@ -99,7 +99,7 @@
    "entry_id:id",
    "queue_id:small",
    "list_type:varchar(40)",
-   "added_at:datetime2"
+   "added_at:timestamp"
   ]
  },
  {
@@ -110,8 +110,8 @@
    "load_id:id",
    "table_name:varchar(60)",
    "rows_loaded:int",
-   "started_at:datetime2",
-   "finished_at:datetime2",
+   "started_at:timestamp",
+   "finished_at:timestamp",
    "status:varchar(12)"
   ]
  }

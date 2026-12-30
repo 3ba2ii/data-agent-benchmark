@@ -1,8 +1,7 @@
-"""Charts for one or more benchmark runs (e.g. the .NET/SQL Server and Python/PostgreSQL runs side by side).
+"""Charts for one or more PostgreSQL benchmark runs.
 
-    python -m dbagentbench.charts                                   # latest run in ./results
-    python -m dbagentbench.charts --run ".NET / SQL Server=../DbAgentBench/results/<run>" \
-                                  --run "Python / PostgreSQL=results/<run>" --out docs/charts
+    python -m src.reporting.charts                                   # latest run in ./results
+    python -m src.reporting.charts --run "PostgreSQL=results\\<run>" --out docs\\charts
 
 Writes one PNG per metric (accuracy, turns, tokens, tool calls, DB requests, latency, cost), an overview grid,
 accuracy vs cost, accuracy by category and an accuracy-per-question heatmap. Cost uses ``Pricing`` from
@@ -22,7 +21,7 @@ import numpy as np  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
 from . import report  # noqa: E402
-from .config import BenchSettings, load_settings  # noqa: E402
+from ..config import BenchSettings, load_settings  # noqa: E402
 
 STRATEGY_ORDER = ["baseline", "inspect-first", "schema-rag", "full-schema", "inspect-hints"]
 STACK_COLORS = ["#512BD4", "#2E86C1", "#E67E22", "#27AE60"]
@@ -355,7 +354,7 @@ def main() -> int:
     p.add_argument("--out", default="docs/charts")
     args = p.parse_args()
     settings = load_settings()
-    runs = args.run or [f"Python / PostgreSQL={sorted((settings.root / 'results').iterdir())[-1]}"]
+    runs = args.run or [f"PostgreSQL={sorted((settings.root / 'results').iterdir())[-1]}"]
     stacks = [Stack(label.strip(), Path(d.strip()).resolve()) for label, d in (r.split("=", 1) for r in runs)]
     strategies = _strategies(stacks)
     out = Path(args.out).resolve()

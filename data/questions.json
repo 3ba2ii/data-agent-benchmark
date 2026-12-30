@@ -226,7 +226,7 @@
     "category": "trap",
     "difficulty": "medium",
     "question": "What was the average CSAT score of support tickets opened in January 2026? Round to 2 decimal places.",
-    "notes": "Decoy: sup.csat_monthly_cache. Integer AVG pitfall in T-SQL.",
+    "notes": "Decoy: sup.csat_monthly_cache. Average ratings from the authoritative records.",
     "gold": [
       {
         "source": "support",

@@ -10,8 +10,8 @@ from decimal import Decimal
 
 import psycopg
 
-from .config import BenchSettings
-from .metrics import DbRequestKind, RunMetrics
+from ..config import BenchSettings
+from ..metrics import DbRequestKind, RunMetrics
 
 _READ_ONLY_START = re.compile(r"^\s*(SELECT|WITH|\()", re.IGNORECASE)
 _FORBIDDEN = re.compile(

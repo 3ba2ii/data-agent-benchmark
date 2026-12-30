@@ -1,12 +1,12 @@
 [
- {"schema":"public","name":"etl_load_log","rows":1500,"columns":["load_id:id","table_name:varchar(60)","rows_loaded:int","started_at:datetime2","finished_at:datetime2","status:varchar(12)"]},
- {"schema":"public","name":"appointment_reminders","rows":25000,"columns":["reminder_id:id","patient_id:int","channel:varchar(10)","sent_at:datetime2","delivered:bit"]},
- {"schema":"public","name":"lab_orders","rows":30000,"columns":["lab_order_id:id","encounter_id:int","test_code:varchar(12)","ordered_at:datetime2","result_flag:varchar(8)"]},
- {"schema":"public","name":"vitals_import_staging","rows":15000,"columns":["row_id:id","mrn_text:varchar(20)","bp_text:varchar(12)","pulse:small","taken_at:datetime2"]},
- {"schema":"public","name":"bed_assignments","rows":8000,"columns":["assignment_id:id","encounter_id:int","bed_code:varchar(10)","assigned_at:datetime2","released_at:datetime2"]},
- {"schema":"public","name":"patient_portal_logins","rows":20000,"columns":["login_id:id","patient_id:int","device:varchar(12)","login_at:datetime2"]},
+ {"schema":"public","name":"etl_load_log","rows":1500,"columns":["load_id:id","table_name:varchar(60)","rows_loaded:int","started_at:timestamp","finished_at:timestamp","status:varchar(12)"]},
+ {"schema":"public","name":"appointment_reminders","rows":25000,"columns":["reminder_id:id","patient_id:int","channel:varchar(10)","sent_at:timestamp","delivered:boolean"]},
+ {"schema":"public","name":"lab_orders","rows":30000,"columns":["lab_order_id:id","encounter_id:int","test_code:varchar(12)","ordered_at:timestamp","result_flag:varchar(8)"]},
+ {"schema":"public","name":"vitals_import_staging","rows":15000,"columns":["row_id:id","mrn_text:varchar(20)","bp_text:varchar(12)","pulse:small","taken_at:timestamp"]},
+ {"schema":"public","name":"bed_assignments","rows":8000,"columns":["assignment_id:id","encounter_id:int","bed_code:varchar(10)","assigned_at:timestamp","released_at:timestamp"]},
+ {"schema":"public","name":"patient_portal_logins","rows":20000,"columns":["login_id:id","patient_id:int","device:varchar(12)","login_at:timestamp"]},
  {"schema":"public","name":"provider_schedules","rows":8000,"columns":["slot_id:id","provider_id:int","slot_date:date","slots_open:small","slots_booked:small"]},
- {"schema":"public","name":"report_cache_readmissions","rows":120,"columns":["facility_id:small","month_start:date","readmits:int","rate_pct:decimal","computed_at:datetime2"]},
- {"schema":"billing","name":"remittance_files","rows":2000,"columns":["file_id:id","payer_id:small","file_name:varchar(60)","received_at:datetime2","line_count:int","total_paid:decimal"]},
- {"schema":"legacy","name":"pt_xref","rows":8000,"columns":["xref_id:id","old_mrn:varchar(12)","new_mrn:varchar(12)","src_sys:varchar(10)","linked_at:datetime2"]}
+ {"schema":"public","name":"report_cache_readmissions","rows":120,"columns":["facility_id:small","month_start:date","readmits:int","rate_pct:decimal","computed_at:timestamp"]},
+ {"schema":"billing","name":"remittance_files","rows":2000,"columns":["file_id:id","payer_id:small","file_name:varchar(60)","received_at:timestamp","line_count:int","total_paid:decimal"]},
+ {"schema":"legacy","name":"pt_xref","rows":8000,"columns":["xref_id:id","old_mrn:varchar(12)","new_mrn:varchar(12)","src_sys:varchar(10)","linked_at:timestamp"]}
 ]

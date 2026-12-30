@@ -4,8 +4,7 @@ Samples recorded runs (stratified by stack x strategy x scorer verdict), asks th
 answer against the gold result *without* seeing the scorer's verdict, and reports agreement (raw, Cohen's kappa,
 population-weighted) plus every disagreement for manual review.
 
-    python -m dbagentbench.judge --run ".NET / SQL Server=../DbAgentBench/results/<run>" \
-                                 --run "Python / PostgreSQL=results/<run>" --per-stratum 20
+    python -m src.benchmark.judge --run "PostgreSQL=results\\<run>" --per-stratum 20
 """
 from __future__ import annotations
 
@@ -18,9 +17,9 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from . import report
-from .agent import create_client
-from .config import load_settings
+from ..reporting import report
+from ..agent.client import create_client
+from ..config import load_settings
 from .questions import load_gold, load_questions
 
 JUDGE_PROMPT = """You grade final answers from a data-analysis agent.

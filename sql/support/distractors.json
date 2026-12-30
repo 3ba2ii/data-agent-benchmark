@@ -8,7 +8,7 @@
    "title:varchar(160)",
    "category_id:small",
    "views:int",
-   "updated_at:datetime2"
+   "updated_at:timestamp"
   ]
  },
  {
@@ -18,7 +18,7 @@
   "columns": [
    "ticket_id:int",
    "tag:varchar(40)",
-   "tagged_at:datetime2"
+   "tagged_at:timestamp"
   ]
  },
  {
@@ -39,8 +39,8 @@
   "columns": [
    "invite_id:id",
    "ticket_id:int",
-   "sent_at:datetime2",
-   "responded:bit"
+   "sent_at:timestamp",
+   "responded:boolean"
   ]
  },
  {
@@ -61,7 +61,7 @@
    "macro_id:id",
    "macro_name:varchar(80)",
    "body:varchar(400)",
-   "created_at:datetime2"
+   "created_at:timestamp"
   ]
  },
  {
@@ -71,7 +71,7 @@
   "columns": [
    "ticket_id:id",
    "user_ref:userref",
-   "opened_at:datetime2",
+   "opened_at:timestamp",
    "state:varchar(12)",
    "csat:small"
   ]
@@ -83,8 +83,8 @@
   "columns": [
    "shift_id:id",
    "agent_id:int",
-   "shift_start:datetime2",
-   "shift_end:datetime2"
+   "shift_start:timestamp",
+   "shift_end:timestamp"
   ]
  },
  {
@@ -116,8 +116,8 @@
    "load_id:id",
    "table_name:varchar(60)",
    "rows_loaded:int",
-   "started_at:datetime2",
-   "finished_at:datetime2",
+   "started_at:timestamp",
+   "finished_at:timestamp",
    "status:varchar(12)"
   ]
  }

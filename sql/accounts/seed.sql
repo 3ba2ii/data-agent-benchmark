@@ -1,5 +1,5 @@
--- Helpers __rnd(n, salt) -> r1..r8 in [0,1) (SHA-256 based, identical to the SQL Server version) and
--- __i(x) = floor(x)::int (T-SQL CAST(float AS int) truncation) are created by the seeder.
+-- Helpers __rnd(n, salt) -> r1..r8 in [0,1) (SHA-256 based) and
+-- __i(x) = floor(x)::int are created by the seeder.
 -- User formulas (salt 'dev') are mirrored in onboarding/memberships seeds: keep them in sync.
 INSERT INTO public.regions (region_id, region_name) VALUES
  (1,'North America'),(2,'Latin America'),(3,'Western Europe'),(4,'Northern Europe'),

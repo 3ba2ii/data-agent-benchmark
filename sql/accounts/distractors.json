@@ -6,7 +6,7 @@
   "columns": [
    "user_id:int",
    "tag_name:varchar(40)",
-   "tagged_at:datetime2"
+   "tagged_at:timestamp"
   ]
  },
  {
@@ -18,7 +18,7 @@
    "user_id:int",
    "note:varchar(200)",
    "created_by:varchar(40)",
-   "created_at:datetime2"
+   "created_at:timestamp"
   ]
  },
  {
@@ -41,7 +41,7 @@
    "group_id:id",
    "biz_id:int",
    "group_name:varchar(80)",
-   "created_at:datetime2"
+   "created_at:timestamp"
   ]
  },
  {
@@ -51,7 +51,7 @@
   "columns": [
    "group_id:int",
    "user_id:int",
-   "added_at:datetime2"
+   "added_at:timestamp"
   ]
  },
  {
@@ -62,8 +62,8 @@
    "token_id:id",
    "biz_id:int",
    "token_hash:varchar(64)",
-   "expires_at:datetime2",
-   "is_used:bit"
+   "expires_at:timestamp",
+   "is_used:boolean"
   ]
  },
  {
@@ -77,7 +77,7 @@
    "field_name:varchar(40)",
    "old_value:varchar(100)",
    "new_value:varchar(100)",
-   "changed_at:datetime2",
+   "changed_at:timestamp",
    "changed_by:varchar(40)"
   ]
  },
@@ -89,8 +89,8 @@
    "load_id:id",
    "table_name:varchar(60)",
    "rows_loaded:int",
-   "started_at:datetime2",
-   "finished_at:datetime2",
+   "started_at:timestamp",
+   "finished_at:timestamp",
    "status:varchar(12)"
   ]
  },
@@ -114,7 +114,7 @@
    "signup_platform:varchar(8)",
    "home_city_id:small",
    "user_count:int",
-   "computed_at:datetime2"
+   "computed_at:timestamp"
   ]
  },
  {
@@ -124,7 +124,7 @@
   "columns": [
    "old_code:varchar(20)",
    "city_id:small",
-   "mapped_at:datetime2"
+   "mapped_at:timestamp"
   ]
  },
  {
@@ -136,7 +136,7 @@
    "biz_name:varchar(120)",
    "country:varchar(40)",
    "seats:int",
-   "imported_at:datetime2"
+   "imported_at:timestamp"
   ]
  }
 ]

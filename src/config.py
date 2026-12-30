@@ -100,9 +100,12 @@ def load_settings() -> BenchSettings:
     root = find_root()
     load_dotenv(root / ".env")
     raw = json.loads((root / "config" / "benchsettings.json").read_text(encoding="utf-8"))
+    llm = _pascal_to_snake(raw["Llm"])
+    llm["endpoint"] = os.environ.get("DBBENCH_LLM_ENDPOINT", "")
+    llm["tenant_id"] = os.environ.get("DBBENCH_LLM_TENANT_ID") or None
     pricing = {k: v for k, v in _pascal_to_snake(raw.get("Pricing", {})).items() if k != "comment"}
     return BenchSettings(
-        llm=LlmSettings(**_pascal_to_snake(raw["Llm"])),
+        llm=LlmSettings(**llm),
         pricing=PricingSettings(**pricing),
         agent=AgentSettings(**_pascal_to_snake(raw["Agent"])),
         servers=[ServerSettings(**_pascal_to_snake(s)) for s in raw["Servers"]],

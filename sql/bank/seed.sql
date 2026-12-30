@@ -1,6 +1,5 @@
--- Helpers __rnd(n, salt) -> r1..r8 in [0,1) (identical to the SQL Server version) and __i(x) = floor(x)::int
--- (T-SQL CAST(float AS int) truncation) are created by the seeder.
--- Formulas are mirrored 1:1 in DbAgentBench/sql/Bank/seed.sql: keep them in sync.
+-- Helpers __rnd(n, salt) -> r1..r8 in [0,1) and __i(x) = floor(x)::int
+-- are created by the seeder for deterministic data generation.
 -- Generator CTEs are MATERIALIZED so the inlined __rnd hash is not re-evaluated for every column reference.
 INSERT INTO core.ccy_lkp (ccy_cd, ccy_nm, dec_plcs) VALUES
  ('USD','US Dollar',2),('EUR','Euro',2),('GBP','Pound Sterling',2),('CAD','Canadian Dollar',2),

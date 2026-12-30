@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dbagentbench-py"
+version = "0.1.0"
+description = "PostgreSQL benchmark harness for agent schema-access strategies"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "openai>=1",
+    "azure-identity>=1",
+    "aiohttp",
+    "psycopg[binary]>=3",
+    "mcp>=2,<3",
+    "numpy",
+    "matplotlib",
+    "pydantic>=2",
+]
+
+[tool.setuptools]
+package-dir = {"" = "."}
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src", "src.*"]

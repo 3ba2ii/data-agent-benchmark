@@ -1,9 +1,9 @@
 """Benchmark harness (MCP client).
 
-    python -m dbagentbench.runner --strategies baseline,inspect-first,schema-rag,full-schema --reps 3 --parallel 3
-    python -m dbagentbench.runner --resume results/<run> [--redo Q07,Q48,strategy:full-schema,errors] ...
-    python -m dbagentbench.runner ping
-    python -m dbagentbench.runner report results/<run1> [results/<run2> ...]
+    python -m src.benchmark.runner --strategies baseline,inspect-first,schema-rag,full-schema --reps 3 --parallel 3
+    python -m src.benchmark.runner --resume results/<run> [--redo Q07,Q48,strategy:full-schema,errors] ...
+    python -m src.benchmark.runner ping
+    python -m src.benchmark.runner report results/<run1> [results/<run2> ...]
 """
 from __future__ import annotations
 
@@ -19,13 +19,14 @@ from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from . import report
-from .config import BenchSettings, load_settings
-from .questions import BenchQuestion, ScoreResult, load_gold, load_questions, score
+from ..reporting import report
+from ..config import BenchSettings, load_settings
+from .questions import BenchQuestion, load_gold, load_questions
+from .scoring import ScoreResult, score
 
 
 async def ping(settings: BenchSettings) -> int:
-    from .agent import create_client
+    from ..agent.client import create_client
     client = create_client(settings)
     r = await client.chat.completions.create(model=settings.llm.chat_deployment,
                                              messages=[{"role": "user", "content": "Reply with the single word: pong"}])
@@ -61,7 +62,7 @@ async def run_benchmark(settings: BenchSettings, args: argparse.Namespace) -> in
         if not work:
             print(f"[{strategy}] nothing to do")
             continue
-        params = StdioServerParameters(command=sys.executable, args=["-m", "dbagentbench.mcp_server", "--strategy", strategy],
+        params = StdioServerParameters(command=sys.executable, args=["-m", "src.mcp_server", "--strategy", strategy],
                                        env=env, cwd=str(settings.root))
         server_log = open(run_dir / f"server-{strategy}.log", "a", encoding="utf-8")
         async with stdio_client(params, errlog=server_log) as (read, write), ClientSession(read, write) as session:
@@ -144,7 +145,7 @@ def main() -> int:
         print(f"Report: {out / 'report.md'}")
         return 0
 
-    p = argparse.ArgumentParser(prog="python -m dbagentbench.runner")
+    p = argparse.ArgumentParser(prog="python -m src.benchmark.runner")
     p.add_argument("--strategies", default="baseline")
     p.add_argument("--reps", type=int, default=3)
     p.add_argument("--parallel", type=int, default=1)

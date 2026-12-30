@@ -2,7 +2,7 @@
 
 Specs live next to each database's scripts in sql/<database>/distractors.json:
     [{"schema": "public", "name": "etl_load_log", "rows": 2000, "columns": ["load_id:id", "table_name:varchar(60)", ...]}]
-Column kinds: id, int, small, userref (U00000042), datetime2, date, decimal, bit, varchar(n), nvarchar(n).
+Column kinds: id, int, small, userref (U00000042), timestamp, date, decimal, boolean, varchar(n).
 """
 from __future__ import annotations
 
@@ -26,8 +26,8 @@ def load(path: Path) -> list[Table]:
 
 
 def _sql_type(kind: str) -> str:
-    return {"id": "int", "int": "int", "small": "smallint", "userref": "varchar(12)", "datetime2": "timestamp(0)", "date": "date",
-            "decimal": "numeric(10,2)", "bit": "boolean"}.get(kind, kind.replace("nvarchar", "varchar"))
+    return {"id": "int", "int": "int", "small": "smallint", "userref": "varchar(12)", "timestamp": "timestamp(0)", "date": "date",
+            "decimal": "numeric(10,2)", "boolean": "boolean"}.get(kind, kind)
 
 
 def _r(i: int) -> str:
@@ -44,15 +44,15 @@ def _value(name: str, kind: str, i: int) -> str:
         return f"(1 + __i({r} * 24))::smallint"
     if kind == "userref":
         return f"'U' || lpad((1 + __i({r} * 999999))::text, 8, '0')"
-    if kind == "datetime2":
+    if kind == "timestamp":
         return f"timestamp '2024-01-01' + __i({r} * 900 * 1440) * interval '1 minute'"
     if kind == "date":
         return f"date '2024-01-01' + __i({r} * 900)"
     if kind == "decimal":
         return f"CAST({r} * 1000 AS numeric(10,2))"
-    if kind == "bit":
+    if kind == "boolean":
         return f"{r} < 0.5"
-    if kind.startswith(("varchar(", "nvarchar(")):
+    if kind.startswith("varchar("):
         length = kind[kind.index("(") + 1:-1]
         return f"left(concat('{name}-', __i({r} * 50)), {length})"
     raise ValueError(f"Unsupported distractor column kind '{kind}'.")

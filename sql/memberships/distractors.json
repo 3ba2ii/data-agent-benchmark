@@ -20,7 +20,7 @@
    "claim_id:int",
    "note:varchar(200)",
    "author:varchar(40)",
-   "created_at:datetime2"
+   "created_at:timestamp"
   ]
  },
  {
@@ -62,8 +62,8 @@
   "columns": [
    "reminder_id:id",
    "membership_id:int",
-   "sent_at:datetime2",
-   "opened:bit"
+   "sent_at:timestamp",
+   "opened:boolean"
   ]
  },
  {
@@ -74,7 +74,7 @@
    "flag_id:id",
    "claim_id:int",
    "reason:varchar(60)",
-   "flagged_at:datetime2"
+   "flagged_at:timestamp"
   ]
  },
  {
@@ -85,8 +85,8 @@
    "load_id:id",
    "table_name:varchar(60)",
    "rows_loaded:int",
-   "started_at:datetime2",
-   "finished_at:datetime2",
+   "started_at:timestamp",
+   "finished_at:timestamp",
    "status:varchar(12)"
   ]
  }

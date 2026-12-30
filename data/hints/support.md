@@ -27,7 +27,7 @@
 - "Closed out" tickets are `Resolved` or `Closed`; only those have `closed_at`. Resolution time = `closed_at - opened_at`.
 - Open/Escalated tickets have NULL `closed_at` and NULL `csat` - exclude NULLs when averaging CSAT.
 - Agent effort per ticket = SUM(`ticket_activity.minutes_spent`); the owning agent is `tickets.agent_id`.
-- `refunds.user_ref` always equals the ticket's `user_ref`; timestamps are `datetime2` without time zone.
+- `refunds.user_ref` always equals the ticket's `user_ref`; timestamps are `timestamp` without time zone.
 
 **Links to other sources:**
 - `tickets.user_ref`, `refunds.user_ref` -> accounts `users.user_ref` ('U' + 8 digits, e.g. `U00000042`).

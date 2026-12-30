@@ -1,9 +1,9 @@
 """Seeder CLI: create + seed the PostgreSQL databases, compute gold answers, run ad-hoc read-only queries.
 
-    python -m dbagentbench.seeder seed   [--force] [--only id1,id2]
-    python -m dbagentbench.seeder status [--only ...]
-    python -m dbagentbench.seeder gold   [--ids Q01,Q02]
-    python -m dbagentbench.seeder query  <source> "<sql>"
+    python -m src.provisioning.seeder seed   [--force] [--only id1,id2]
+    python -m src.provisioning.seeder status [--only ...]
+    python -m src.provisioning.seeder gold   [--ids Q01,Q02]
+    python -m src.provisioning.seeder query  <source> "<sql>"
 """
 from __future__ import annotations
 
@@ -20,9 +20,9 @@ import psycopg
 from psycopg import sql as pgsql
 
 from . import distractors, warehouse_etl
-from .config import READER_LOGIN, BenchSettings, DataSourceSettings, ServerSettings, load_settings
-from .db import QueryExecutor, format_cell, render
-from .questions import GoldAnswer, load_gold, load_questions, save_gold
+from ..config import READER_LOGIN, BenchSettings, DataSourceSettings, ServerSettings, load_settings
+from ..database.executor import QueryExecutor, format_cell, render
+from ..benchmark.questions import GoldAnswer, load_gold, load_questions, save_gold
 
 _GO = re.compile(r"^\s*--GO\s*$", re.MULTILINE)
 _log_lock = threading.Lock()
@@ -181,7 +181,7 @@ async def gold(settings: BenchSettings, ids: list[str] | None) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="python -m dbagentbench.seeder")
+    parser = argparse.ArgumentParser(prog="python -m src.provisioning.seeder")
     parser.add_argument("command", choices=["seed", "status", "gold", "query"])
     parser.add_argument("rest", nargs="*")
     parser.add_argument("--force", action="store_true")

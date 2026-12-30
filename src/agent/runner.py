@@ -4,98 +4,16 @@ from __future__ import annotations
 import asyncio
 import json
 import time
-from dataclasses import asdict, dataclass, field
-from typing import Any, Awaitable, Callable
+from dataclasses import asdict
 
-from azure.identity.aio import DefaultAzureCredential
 from openai import AsyncAzureOpenAI
 
-from .config import BenchSettings
-from .db import QueryExecutor
-from .metrics import RunMetrics
-
-
-@dataclass
-class Tool:
-    name: str
-    description: str
-    parameters: dict
-    func: Callable[..., Awaitable[str]]
-
-    def schema(self) -> dict:
-        return {"type": "function", "function": {"name": self.name, "description": self.description, "parameters": self.parameters}}
-
-
-def metered(tool: Tool, metrics: RunMetrics) -> Tool:
-    """Counts tool invocations and records them in the trace."""
-    async def call(**kwargs: Any) -> str:
-        start = time.perf_counter()
-        result = await tool.func(**kwargs)
-        metrics.record_tool_call(tool.name, json.dumps(kwargs), result, int((time.perf_counter() - start) * 1000))
-        return result
-    return Tool(tool.name, tool.description, tool.parameters, call)
-
-
-@dataclass
-class StrategyContext:
-    settings: BenchSettings
-    executor: QueryExecutor
-    metrics: RunMetrics
-    question: str
-    client: AsyncAzureOpenAI
-
-
-@dataclass
-class StrategyPlan:
-    system_prompt: str
-    tools: list[Tool]
-    extra_messages: list[dict] = field(default_factory=list)
-
-
-class TokenProvider:
-    """Azure AD token for Azure OpenAI, cached until shortly before expiry. Tries DefaultAzureCredential first and
-    falls back to Azure PowerShell (Get-AzAccessToken), whose module load can exceed the SDK's subprocess timeout."""
-
-    SCOPE = "https://cognitiveservices.azure.com/.default"
-    _PWSH = ("$t = Get-AzAccessToken -ResourceUrl 'https://cognitiveservices.azure.com' -ErrorAction Stop; "
-             "$tok = if ($t.Token -is [securestring]) { [System.Net.NetworkCredential]::new('', $t.Token).Password } else { $t.Token }; "
-             "@{ token = $tok; expires = $t.ExpiresOn.ToUnixTimeSeconds() } | ConvertTo-Json -Compress")
-
-    def __init__(self, settings: BenchSettings) -> None:
-        self._credential = DefaultAzureCredential(
-            exclude_interactive_browser_credential=True, exclude_powershell_credential=True,
-            **({"tenant_id": settings.llm.tenant_id} if settings.llm.tenant_id else {}))
-        self._token: str | None = None
-        self._expires = 0.0
-        self._lock = asyncio.Lock()
-
-    async def __call__(self) -> str:
-        async with self._lock:
-            if self._token and time.time() < self._expires - 300:
-                return self._token
-            try:
-                t = await self._credential.get_token(self.SCOPE)
-                self._token, self._expires = t.token, float(t.expires_on)
-            except Exception:
-                proc = await asyncio.create_subprocess_exec(
-                    "pwsh", "-NoProfile", "-NonInteractive", "-Command", self._PWSH,
-                    stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
-                out, err = await asyncio.wait_for(proc.communicate(), timeout=180)
-                if proc.returncode != 0:
-                    raise RuntimeError(f"Could not get an Azure token (DefaultAzureCredential and Azure PowerShell failed): {err.decode()[:300]}")
-                data = json.loads(out.decode())
-                self._token, self._expires = data["token"], float(data["expires"])
-            return self._token
-
-
-def create_client(settings: BenchSettings) -> AsyncAzureOpenAI:
-    return AsyncAzureOpenAI(
-        azure_endpoint=settings.llm.endpoint,
-        api_version=settings.llm.api_version,
-        azure_ad_token_provider=TokenProvider(settings),
-        timeout=settings.llm.network_timeout_seconds,
-        max_retries=4,
-    )
+from ..config import BenchSettings
+from ..database.executor import QueryExecutor
+from ..metrics import RunMetrics
+from .client import create_client
+from .contracts import StrategyContext, StrategyPlan
+from .tools import Tool
 
 
 class AgentRunner:
@@ -126,7 +44,7 @@ class AgentRunner:
         try:
             args = json.loads(arguments or "{}")
             return await tool.func(**args)
-        except Exception as ex:  # surfaced to the model, like IncludeDetailedErrors in the .NET loop
+        except Exception as ex:  # Surface tool failures to the model so it can recover.
             return f"Error: Function failed. Exception: {type(ex).__name__}: {ex}"
 
     async def run(self, strategy, question: str) -> dict:

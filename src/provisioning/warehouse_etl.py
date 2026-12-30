@@ -6,7 +6,7 @@ from typing import Callable
 
 import psycopg
 
-from .config import BenchSettings
+from ..config import BenchSettings
 
 CUTOFF = "2026-04-01"
 

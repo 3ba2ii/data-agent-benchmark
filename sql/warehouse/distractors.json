@@ -7,7 +7,7 @@
    "month_start:date",
    "segment:varchar(16)",
    "revenue_usd:decimal",
-   "refreshed_at:datetime2"
+   "refreshed_at:timestamp"
   ]
  },
  {
@@ -69,8 +69,8 @@
    "load_id:id",
    "table_name:varchar(60)",
    "rows_loaded:int",
-   "started_at:datetime2",
-   "finished_at:datetime2",
+   "started_at:timestamp",
+   "finished_at:timestamp",
    "status:varchar(12)"
   ]
  }

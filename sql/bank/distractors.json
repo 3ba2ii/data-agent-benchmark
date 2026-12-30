@@ -1,12 +1,12 @@
 [
  {"schema":"core","name":"txn_hist_arch_2024","rows":20000,"columns":["arch_id:id","acct_id:int","txn_cd:varchar(4)","txn_amt:decimal","val_dt:date","arch_batch:varchar(12)"]},
- {"schema":"core","name":"cust_addr_bak","rows":15000,"columns":["addr_id:id","cust_no:int","addr_line1:varchar(80)","city_nm:varchar(40)","postal_cd:varchar(10)","upd_ts:datetime2"]},
- {"schema":"core","name":"stmt_req_q","rows":10000,"columns":["req_id:id","acct_id:int","stmt_prd:varchar(7)","req_ts:datetime2","dlvr_chnl:varchar(6)","sts:varchar(10)"]},
- {"schema":"core","name":"rpt_cache_dly_bal","rows":5000,"columns":["rpt_id:id","brnch_id:small","rpt_dt:date","tot_bal:decimal","acct_cnt:int","computed_at:datetime2"]},
- {"schema":"cards","name":"pin_chg_log","rows":12000,"columns":["evt_id:id","card_id:int","chg_ts:datetime2","chnl:varchar(6)","ok_flg:bit"]},
- {"schema":"risk","name":"watchlist_hit_stg","rows":8000,"columns":["hit_id:id","cust_no:int","list_nm:varchar(20)","match_scr:decimal","hit_ts:datetime2","cleared:bit"]},
- {"schema":"lending","name":"coll_notes","rows":6000,"columns":["note_id:id","loan_id:int","note_txt:varchar(200)","agent_cd:varchar(8)","note_ts:datetime2"]},
+ {"schema":"core","name":"cust_addr_bak","rows":15000,"columns":["addr_id:id","cust_no:int","addr_line1:varchar(80)","city_nm:varchar(40)","postal_cd:varchar(10)","upd_ts:timestamp"]},
+ {"schema":"core","name":"stmt_req_q","rows":10000,"columns":["req_id:id","acct_id:int","stmt_prd:varchar(7)","req_ts:timestamp","dlvr_chnl:varchar(6)","sts:varchar(10)"]},
+ {"schema":"core","name":"rpt_cache_dly_bal","rows":5000,"columns":["rpt_id:id","brnch_id:small","rpt_dt:date","tot_bal:decimal","acct_cnt:int","computed_at:timestamp"]},
+ {"schema":"cards","name":"pin_chg_log","rows":12000,"columns":["evt_id:id","card_id:int","chg_ts:timestamp","chnl:varchar(6)","ok_flg:boolean"]},
+ {"schema":"risk","name":"watchlist_hit_stg","rows":8000,"columns":["hit_id:id","cust_no:int","list_nm:varchar(20)","match_scr:decimal","hit_ts:timestamp","cleared:boolean"]},
+ {"schema":"lending","name":"coll_notes","rows":6000,"columns":["note_id:id","loan_id:int","note_txt:varchar(200)","agent_cd:varchar(8)","note_ts:timestamp"]},
  {"schema":"lending","name":"loan_mstr_bak_20250630","rows":8000,"columns":["loan_id:id","cust_no:int","loan_typ:varchar(5)","prin_amt:decimal","loan_stat_cd:varchar(6)","dlq_bkt_cd:varchar(6)"]},
- {"schema":"public","name":"etl_load_log","rows":2000,"columns":["load_id:id","table_name:varchar(60)","rows_loaded:int","started_at:datetime2","finished_at:datetime2","status:varchar(12)"]},
- {"schema":"public","name":"sys_param","rows":300,"columns":["param_id:id","param_nm:varchar(40)","param_val:varchar(100)","upd_ts:datetime2"]}
+ {"schema":"public","name":"etl_load_log","rows":2000,"columns":["load_id:id","table_name:varchar(60)","rows_loaded:int","started_at:timestamp","finished_at:timestamp","status:varchar(12)"]},
+ {"schema":"public","name":"sys_param","rows":300,"columns":["param_id:id","param_nm:varchar(40)","param_val:varchar(100)","upd_ts:timestamp"]}
 ]

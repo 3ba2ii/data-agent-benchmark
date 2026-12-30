@@ -17,9 +17,9 @@
   "columns": [
    "push_id:id",
    "user_ref:userref",
-   "sent_at:datetime2",
+   "sent_at:timestamp",
    "campaign:varchar(30)",
-   "opened:bit"
+   "opened:boolean"
   ]
  },
  {
@@ -29,7 +29,7 @@
   "columns": [
    "report_id:id",
    "user_ref:userref",
-   "reported_at:datetime2",
+   "reported_at:timestamp",
    "screen:varchar(40)",
    "os_version:varchar(20)"
   ]
@@ -42,7 +42,7 @@
    "view_id:id",
    "user_ref:userref",
    "screen:varchar(40)",
-   "viewed_at:datetime2",
+   "viewed_at:timestamp",
    "duration_sec:int"
   ]
  },
@@ -64,8 +64,8 @@
   "columns": [
    "version_id:id",
    "version:varchar(20)",
-   "released_at:datetime2",
-   "is_current:bit"
+   "released_at:timestamp",
+   "is_current:boolean"
   ]
  },
  {
@@ -75,7 +75,7 @@
   "columns": [
    "stream_name:varchar(60)",
    "partition_no:int",
-   "watermark_at:datetime2"
+   "watermark_at:timestamp"
   ]
  },
  {
@@ -97,8 +97,8 @@
    "load_id:id",
    "table_name:varchar(60)",
    "rows_loaded:int",
-   "started_at:datetime2",
-   "finished_at:datetime2",
+   "started_at:timestamp",
+   "finished_at:timestamp",
    "status:varchar(12)"
   ]
  },
@@ -108,7 +108,7 @@
   "rows": 25,
   "columns": [
    "version_id:id",
-   "applied_at:datetime2",
+   "applied_at:timestamp",
    "script_name:varchar(80)"
   ]
  }

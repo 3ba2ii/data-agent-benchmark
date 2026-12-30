@@ -1,4 +1,4 @@
-"""Run records, CSV/JSONL persistence and the markdown comparison report (same layout as the .NET harness)."""
+"""Run records, CSV/JSONL persistence and PostgreSQL benchmark reports."""
 from __future__ import annotations
 
 import csv
@@ -8,7 +8,7 @@ import statistics
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from .config import BenchSettings
+from ..config import BenchSettings
 
 
 @dataclass

@@ -3,19 +3,19 @@
   "schema": "public",
   "name": "etl_load_log",
   "rows": 2000,
-  "columns": ["load_id:id", "table_name:varchar(60)", "rows_loaded:int", "started_at:datetime2", "finished_at:datetime2", "status:varchar(12)"]
+  "columns": ["load_id:id", "table_name:varchar(60)", "rows_loaded:int", "started_at:timestamp", "finished_at:timestamp", "status:varchar(12)"]
  },
  {
   "schema": "public",
   "name": "push_tokens",
   "rows": 60000,
-  "columns": ["token_id:id", "profile_id:int", "platform:varchar(10)", "token_hash:varchar(64)", "registered_at:datetime2", "is_revoked:bit"]
+  "columns": ["token_id:id", "profile_id:int", "platform:varchar(10)", "token_hash:varchar(64)", "registered_at:timestamp", "is_revoked:boolean"]
  },
  {
   "schema": "public",
   "name": "notification_queue",
   "rows": 45000,
-  "columns": ["notification_id:id", "profile_id:int", "kind:varchar(20)", "payload:varchar(200)", "queued_at:datetime2", "sent_at:datetime2"]
+  "columns": ["notification_id:id", "profile_id:int", "kind:varchar(20)", "payload:varchar(200)", "queued_at:timestamp", "sent_at:timestamp"]
  },
  {
   "schema": "public",
@@ -27,36 +27,36 @@
   "schema": "public",
   "name": "search_history",
   "rows": 80000,
-  "columns": ["search_id:id", "user_ref:userref", "query_text:varchar(80)", "searched_at:datetime2", "result_count:int"]
+  "columns": ["search_id:id", "user_ref:userref", "query_text:varchar(80)", "searched_at:timestamp", "result_count:int"]
  },
  {
   "schema": "public",
   "name": "feed_rank_cache",
   "rows": 30000,
-  "columns": ["entry_id:id", "profile_id:int", "post_id:int", "score:decimal", "computed_at:datetime2"]
+  "columns": ["entry_id:id", "profile_id:int", "post_id:int", "score:decimal", "computed_at:timestamp"]
  },
  {
   "schema": "public",
   "name": "follows_bak_20250601",
   "rows": 40000,
-  "columns": ["follower_id:int", "followee_id:int", "followed_at:datetime2", "is_active:bit"]
+  "columns": ["follower_id:int", "followee_id:int", "followed_at:timestamp", "is_active:boolean"]
  },
  {
   "schema": "legacy",
   "name": "friend_requests_v0",
   "rows": 25000,
-  "columns": ["req_id:id", "from_uid:int", "to_uid:int", "req_state:varchar(10)", "created:datetime2"]
+  "columns": ["req_id:id", "from_uid:int", "to_uid:int", "req_state:varchar(10)", "created:timestamp"]
  },
  {
   "schema": "moderation",
   "name": "appeal_notes",
   "rows": 6000,
-  "columns": ["note_id:id", "report_id:int", "author:varchar(40)", "note:varchar(200)", "written_at:datetime2"]
+  "columns": ["note_id:id", "report_id:int", "author:varchar(40)", "note:varchar(200)", "written_at:timestamp"]
  },
  {
   "schema": "dm",
   "name": "message_attachments_stage",
   "rows": 15000,
-  "columns": ["attachment_id:id", "message_id:int", "mime_type:varchar(40)", "size_kb:int", "uploaded_at:datetime2"]
+  "columns": ["attachment_id:id", "message_id:int", "mime_type:varchar(40)", "size_kb:int", "uploaded_at:timestamp"]
  }
 ]

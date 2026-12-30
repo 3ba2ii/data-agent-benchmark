@@ -4,9 +4,9 @@
     "columns": [
       "session_id:id",
       "customer_id:int",
-      "started_at:datetime2",
+      "started_at:timestamp",
       "item_count:small",
-      "converted:bit"
+      "converted:boolean"
     ],
     "name": "cart_sessions",
     "rows": 60000
@@ -17,7 +17,7 @@
       "wishlist_item_id:id",
       "customer_id:int",
       "product_id:int",
-      "added_at:datetime2"
+      "added_at:timestamp"
     ],
     "name": "wishlist_items",
     "rows": 45000
@@ -30,7 +30,7 @@
       "customer_id:int",
       "rating:small",
       "review_title:varchar(80)",
-      "created_at:datetime2"
+      "created_at:timestamp"
     ],
     "name": "product_reviews",
     "rows": 80000
@@ -42,7 +42,7 @@
       "product_id:int",
       "old_price:decimal",
       "new_price:decimal",
-      "changed_at:datetime2",
+      "changed_at:timestamp",
       "changed_by:varchar(40)"
     ],
     "name": "price_change_log",
@@ -54,8 +54,8 @@
       "send_id:id",
       "campaign_name:varchar(60)",
       "customer_id:int",
-      "sent_at:datetime2",
-      "opened:bit"
+      "sent_at:timestamp",
+      "opened:boolean"
     ],
     "name": "newsletter_sends",
     "rows": 25000
@@ -66,8 +66,8 @@
       "load_id:id",
       "table_name:varchar(60)",
       "rows_loaded:int",
-      "started_at:datetime2",
-      "finished_at:datetime2",
+      "started_at:timestamp",
+      "finished_at:timestamp",
       "status:varchar(12)"
     ],
     "name": "etl_load_log",
@@ -80,7 +80,7 @@
       "channel:varchar(12)",
       "orders_count:int",
       "revenue:decimal",
-      "computed_at:datetime2"
+      "computed_at:timestamp"
     ],
     "name": "report_cache_daily_sales",
     "rows": 540
@@ -92,7 +92,7 @@
       "email:varchar(80)",
       "loyalty_user_ref:userref",
       "country_code:varchar(2)",
-      "created_at:datetime2"
+      "created_at:timestamp"
     ],
     "name": "customers_bak_20250601",
     "rows": 40000
