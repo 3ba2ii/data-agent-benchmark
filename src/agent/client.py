@@ -46,14 +46,17 @@ class TokenProvider:
                 self._token, self._expires = data["token"], float(data["expires"])
             return self._token
 
+    async def close(self) -> None:
+        await self._credential.close()
 
-def create_client(settings: BenchSettings) -> AsyncAzureOpenAI:
+
+def create_client(settings: BenchSettings, *, token_provider: TokenProvider | None = None) -> AsyncAzureOpenAI:
     if not settings.llm.endpoint:
         raise RuntimeError("DBBENCH_LLM_ENDPOINT is not set (see .env.example).")
     return AsyncAzureOpenAI(
         azure_endpoint=settings.llm.endpoint,
         api_version=settings.llm.api_version,
-        azure_ad_token_provider=TokenProvider(settings),
+        azure_ad_token_provider=token_provider if token_provider is not None else TokenProvider(settings),
         timeout=settings.llm.network_timeout_seconds,
         max_retries=4,
     )

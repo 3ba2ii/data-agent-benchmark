@@ -234,8 +234,19 @@ Generated from the combined six-strategy PostgreSQL records with `src.reporting.
 
 `src.benchmark.judge` grades final answers against gold results without seeing
 the deterministic scorer's verdict. It reports agreement, Cohen's kappa and
-individual disagreements. Use its stratified sampling mode for a general check,
-or `--targeted` for answers with many numbers, hedging or near-miss values.
+individual disagreements, sampled/population-weighted classification metrics,
+judge latency and measured cost. Use its stratified sampling mode for a general
+check, or `--targeted` for answers with many numbers, hedging or near-miss values.
+
+The final six-strategy check sampled **237 answers** (up to 20 per strategy x
+scorer-verdict stratum, seed 42). Judge agreement was **237/237**, with zero judge
+errors and **$0.3081** measured judge cost. Precision, recall and F1 were 100% on
+the evaluated sample; this is not a guarantee of perfect population scoring.
+See the [scorer validation report](docs/scorer-validation-report.md).
+
+```powershell
+& $py -m src.benchmark.judge --run "PostgreSQL=results\20261230-final-six-strategies" --per-stratum 20 --seed 42 --parallel 6
+```
 
 ### Findings
 

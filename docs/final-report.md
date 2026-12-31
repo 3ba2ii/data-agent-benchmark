@@ -85,6 +85,23 @@ Generated from the combined records; the source run IDs are retained in those re
 
 ![Accuracy per question](charts/accuracy_per_question.png)
 
+## LLM-as-judge scorer validation
+
+A blind, seed-42 stratified sample of **237 answers** covered all six strategies
+and both scorer verdicts (up to 20 per stratum). The judge agreed with **237/237**
+deterministic verdicts: raw and population-weighted agreement, precision, recall
+and F1 were **100.00%**, with Cohen's kappa **1.000** and zero judge errors.
+
+Measured judge cost was **$0.3081**, separate from the benchmark's $35.5133 cost.
+Judge latency was **0.63 s p50 / 0.83 s p95**. Local deterministic scoring averaged
+**0.0245 ms per answer** across five timed passes of the full dataset.
+
+These are sample-based agreement measurements against an LLM reference, not
+human ground truth or a guarantee of perfect scoring across all 1,980 answers.
+The original benchmark scores are unchanged. See the
+[scorer validation report](scorer-validation-report.md) for sampling, confusion
+matrix, per-strategy coverage, cost, timing and reproducibility.
+
 ## Comparison with the two earlier runs
 
 This historical comparison covers the original five strategies only. Enriched
