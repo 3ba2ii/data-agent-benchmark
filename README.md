@@ -11,6 +11,7 @@ different schema-access strategies. Built with Python and **PostgreSQL 17**.
 | c | `schema-rag` | `search_schema` searches embedded table descriptions across all sources; the index is cached in `.cache` |
 | d | `full-schema` | The complete catalog of every source is embedded in the query tool description |
 | e | `inspect-hints` | Inspect-first plus curated data-owner hints, coded values, conventions and cross-source keys |
+| f | `schema-rag-enriched` | Schema RAG over source descriptions, table schemas, catalog hints and a business glossary |
 
 Per question, the harness records model turns, input/cached/output/reasoning/
 embedding tokens, database requests, tool calls, latency, correctness and cost.
@@ -150,31 +151,71 @@ The suite checks package imports, CLI commands, configuration isolation,
 strategy behavior, scoring, reports, charts and MCP subprocess launches.
 External model responses are mocked; PostgreSQL and Azure are not required.
 
+### Enriched schema-RAG variation
+
+`schema-rag-enriched` is a separate experiment, leaving plain `schema-rag`
+unchanged. Its embedding corpus includes source descriptions, table schemas
+with relevant hint lines, source-labeled chunks of `data\hints\*.md`, and
+business vocabulary from `data\glossary.md`. Glossary entries are grounded in
+catalog documentation, not benchmark questions or gold answers. Both hint and
+glossary files are optional; source/table descriptions still work without them.
+
+The cache key includes the full document content and embedding deployment, so
+editing documentation builds a new index without overwriting the plain index.
+Search results retain source and section context. There is no inspect-before-query
+guard; the agent retrieves guidance and queries the data using the same tools
+and metrics as plain schema-RAG.
+
+Run only this variation:
+
+```powershell
+& $py -m src.benchmark.runner --strategies schema-rag-enriched --reps 3 --parallel 3
+& $py -m src.benchmark.runner report "results\<enriched-run>"
+& $py -m src.reporting.charts --run "Enriched PostgreSQL=results\<enriched-run>" --out "docs\enriched-charts"
+```
+
+This adds one-time embedding-index construction work; recorded per-question
+costs include search-query embeddings but not index construction or warm-ups.
+
 ## Results (gpt-5.4, 2026-12-30)
 
-**110 questions x 3 repetitions x 5 strategies = 1,650 executions**, with
-zero remaining infrastructure errors. Parallelism was 3 except for full-schema,
-which ran serially to reduce token-rate throttling.
+**110 questions x 3 repetitions x 6 strategies = 1,980 executions**, with
+zero infrastructure errors. The first five strategies use the finalized reference
+run; enriched RAG uses its subsequent standalone run. This is a comparison across
+two runs, not a new simultaneous six-strategy experiment. Parallelism was 3 except
+for full-schema, which ran serially to reduce token-rate throttling.
 
 | Strategy | Accuracy | Estimated run cost |
 |---|---:|---:|
-| baseline | 85.15% | $8.32 |
-| inspect-first | 78.18% | $4.89 |
-| schema-rag | 83.64% | $5.89 |
-| full-schema | 73.94% | $5.64 |
-| inspect-hints | **95.15%** | $5.89 |
+| baseline | 82.73% | $7.81 |
+| inspect-first | 81.82% | $4.75 |
+| schema-rag | 83.03% | $5.98 |
+| full-schema | 70.91% | $5.35 |
+| inspect-hints | 94.85% | $5.00 |
+| schema-rag-enriched | 91.82% | $6.63 |
 
-Estimated total cost: **$30.63**, based on recorded tokens and configured prices.
-Prices per million tokens are $2.50 input, $0.25 cached input, $15.00 output and
-$0.02 embedding. One-time index construction and unrecorded warm-up calls are
-not included. Changing `Pricing` and regenerating a report re-prices saved runs.
+Estimated combined measured cost: **$35.51**. Unrecorded warm-ups, preflight
+and one-time index construction are excluded. Reports re-price recorded tokens
+using the current `Pricing` settings.
 
-The latest results are in
-`results\20261230-113353-baseline+inspect-first+schema-rag+full-schema+inspect-hints\`.
+Combined records, traces and detailed six-strategy report:
+`results\20261230-final-six-strategies\`.
+Both source runs are preserved with their original run IDs and reports.
+
+See the [final report](docs/final-report.md) for all six strategies, category
+metrics, charts, bootstrap uncertainty, source-run provenance and the historical
+run-to-run investigation. Enriched RAG improved accuracy by **8.79 percentage points**
+versus plain schema-rag and reduced mean DB requests from **2.46 to 1.71**,
+but used more measured tokens/cost.
 
 ### Charts
 
-Generated from the latest PostgreSQL run with `src.reporting.charts`.
+Generated from the combined six-strategy PostgreSQL records with `src.reporting.charts`.
+
+```powershell
+& $py -m src.benchmark.runner report "results\20261230-final-six-strategies"
+& $py -m src.reporting.charts --run "PostgreSQL=results\20261230-final-six-strategies" --out "docs\charts"
+```
 
 ![All metrics](docs/charts/overview.png)
 
@@ -208,3 +249,9 @@ choose authoritative tables and account for warehouse lag. Query results are
 capped at 50 rows and 8,000 characters, so large cross-source key sets require
 aggregation or chunking. Future variants could generate low-cardinality
 value-domain hints automatically and support passing result sets between sources.
+
+### Enriched schema-RAG standalone results
+
+The isolated enriched run completed 330 executions with **91.82% accuracy**, zero remaining infrastructure errors, and **$6.63** estimated measured cost.
+
+Accuracy change versus plain schema-rag in the final reference run: +8.79 percentage points. See the [standalone enriched report](docs/enriched-report.md) for metrics, uncertainty and artifacts.

@@ -11,7 +11,7 @@ from .catalog import TableInfo
 
 
 class SchemaIndex:
-    """One embedded document per table; built once and cached under .cache/. Query embeddings are counted."""
+    """Embedded catalog documents, cached under .cache/. Query embeddings are counted."""
 
     def __init__(self, texts: list[str], vectors: np.ndarray, client, deployment: str) -> None:
         self._texts = texts
@@ -20,8 +20,9 @@ class SchemaIndex:
         self._deployment = deployment
 
     @classmethod
-    async def build(cls, settings: BenchSettings, tables: list[TableInfo], client) -> "SchemaIndex":
-        texts = [f"[{t.source}] {t.render()}" for t in tables]
+    async def build(cls, settings: BenchSettings, tables: list[TableInfo], client,
+                    *, documents: list[str] | None = None) -> "SchemaIndex":
+        texts = documents if documents is not None else [f"[{t.source}] {t.render()}" for t in tables]
         deployment = settings.llm.embedding_deployment
         digest = hashlib.sha256((deployment + "\n" + "\n".join(texts)).encode()).hexdigest()[:16]
         cache = settings.path(".cache", f"schema-index-{digest}.json")

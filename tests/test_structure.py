@@ -193,6 +193,7 @@ with patch.object(mcp_server, "load_settings", return_value=settings), \\
      patch.object(mcp_server, "create_client", return_value=client), \\
      patch("src.strategies.full_schema.load_all", new=AsyncMock(return_value=[])), \\
      patch("src.strategies.schema_rag.load_all", new=AsyncMock(return_value=[])), \\
+     patch("src.strategies.schema_rag_enriched.load_all", new=AsyncMock(return_value=[])), \\
      patch("src.strategies.schema_rag.SchemaIndex.build", new=AsyncMock(return_value=object())):
     asyncio.run(mcp_server.main())
 """
@@ -208,7 +209,7 @@ with patch.object(mcp_server, "load_settings", return_value=settings), \\
                 async with actual_stdio_client(params, **kwargs) as streams:
                     yield streams
 
-        names = ["baseline", "inspect-first", "schema-rag", "full-schema", "inspect-hints"]
+        names = ["baseline", "inspect-first", "schema-rag", "full-schema", "inspect-hints", "schema-rag-enriched"]
         question = BenchQuestion("Q01", "single-table", "easy", "What is the total?", [GoldStep("test", "SELECT 42")])
         with tempfile.TemporaryDirectory() as temp:
             s = replace(settings(), root=Path(temp))

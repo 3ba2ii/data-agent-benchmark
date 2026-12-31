@@ -4,6 +4,7 @@ from .baseline import BaselineStrategy
 from .full_schema import FullSchemaStrategy
 from .inspect_first import InspectFirstStrategy
 from .schema_rag import SchemaRagStrategy
+from .schema_rag_enriched import EnrichedSchemaRagStrategy
 
 
 def create_strategy(name: str):
@@ -18,4 +19,6 @@ def create_strategy(name: str):
             return FullSchemaStrategy()
         case "inspect-hints" | "e":
             return InspectFirstStrategy(with_hints=True)
-    raise ValueError(f"Unknown strategy '{name}'. Available: baseline, inspect-first, schema-rag, full-schema, inspect-hints")
+        case "schema-rag-enriched" | "f":
+            return EnrichedSchemaRagStrategy()
+    raise ValueError(f"Unknown strategy '{name}'. Available: baseline, inspect-first, schema-rag, full-schema, inspect-hints, schema-rag-enriched")

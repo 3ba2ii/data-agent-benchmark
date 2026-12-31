@@ -23,7 +23,7 @@ from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 from . import report  # noqa: E402
 from ..config import BenchSettings, load_settings  # noqa: E402
 
-STRATEGY_ORDER = ["baseline", "inspect-first", "schema-rag", "full-schema", "inspect-hints"]
+STRATEGY_ORDER = ["baseline", "inspect-first", "schema-rag", "full-schema", "inspect-hints", "schema-rag-enriched"]
 STACK_COLORS = ["#512BD4", "#2E86C1", "#E67E22", "#27AE60"]
 TOKEN_COLORS = {"Uncached input": "#2E86C1", "Cached input": "#AED6F1", "Output": "#E67E22"}
 DOMAIN_NAMES = {"Q": "Marketplace", "ECM": "E-commerce", "LGX": "Logistics", "BNK": "Banking", "HRM": "HR",

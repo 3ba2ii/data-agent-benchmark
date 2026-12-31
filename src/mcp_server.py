@@ -1,6 +1,6 @@
 """stdio MCP server exposing a single tool, ask_data, which runs the inner agent loop with the chosen strategy.
 
-    python -m src.mcp_server --strategy baseline|inspect-first|schema-rag|full-schema|inspect-hints
+    python -m src.mcp_server --strategy baseline|inspect-first|schema-rag|full-schema|inspect-hints|schema-rag-enriched
 """
 from __future__ import annotations
 
